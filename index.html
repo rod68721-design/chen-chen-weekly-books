@@ -65,7 +65,7 @@ body.nozhuyin .zc{margin-right:0}
 .section p{font-size:21px;line-height:2.05;margin:0 0 12px}
 .section h3{margin:18px 0 8px;font-size:22px;color:#7a4a12}
 .progwrap{background:#f3e9d7;border-radius:999px;height:16px;overflow:hidden;margin:4px 0 14px}.progbar{background:#2f80ed;height:100%;width:0%;transition:width .4s}
-.storynote{font-size:17px!important;color:#8a6d3b;background:#fff8e6;border-radius:12px;padding:10px 14px}
+.segillus{background:linear-gradient(135deg,#fff1de,#ffe3ec);border:3px solid #f6cf9f;border-radius:18px;text-align:center;padding:18px 10px 10px;margin:10px 0}.segillus .emo{font-size:72px;line-height:1.2;letter-spacing:8px}.segillus .cap{font-size:17px;color:#7a4a12;font-weight:700;margin-top:6px}.storynote{font-size:17px!important;color:#8a6d3b;background:#fff8e6;border-radius:12px;padding:10px 14px}
 .hl{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:768px){.hl{grid-template-columns:repeat(3,1fr)}}
 .hlcard{background:#fff6e8;border:2px solid #f6cf9f;border-radius:16px;padding:16px;font-size:20px;line-height:1.9;font-weight:700;text-align:center}
@@ -74,11 +74,24 @@ body.nozhuyin .zc{margin-right:0}
 .links{display:flex;flex-wrap:wrap;gap:12px}
 .links a{background:#2a9d8f;color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-size:19px;font-weight:800}
 footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;line-height:1.9}
+
+@media(min-width:768px){
+ .section p{font-size:26px;line-height:2.1}
+ .section h3{font-size:27px}.section h2{font-size:29px}
+ .sent{font-size:28px;line-height:1.6}.sentzh{font-size:20px}
+ .booktitle{font-size:32px}.byline{font-size:21px}
+ .tab,.toggle{font-size:22px;min-height:60px;padding:12px 28px}
+ .markbtn{font-size:21px;min-height:62px}
+ .ttsbtn{font-size:22px;min-height:62px}
+ .sentplay{font-size:22px;min-height:48px;padding:6px 16px}
+ .segillus .emo{font-size:88px}.segillus .cap{font-size:20px}
+ .steps{font-size:24px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.7 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.8 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
@@ -96,7 +109,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v1.7</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
+<footer>宸宸每週課外讀物 <span id="ver2">v1.8</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
 let DATA=null, tab='current', lang='zh', currentBook=null;
@@ -177,7 +190,7 @@ function parasHtml(b,annKey,plain){return b.annotated?.[annKey]?annParas(b.annot
 function listHtml(b,annKey,plain){return (b.annotated?.[annKey]||plain||[]).map(x=>Array.isArray(x)?annHtml(x):esc(x))}
 function storyHtml(b){
   const ann=b.annotated?.storyContent;
-  if(ann&&ann.length)return ann.map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${annHtml(x.heading)}</h3><p>${annHtml(x.text)}</p></div>`).join('');
+  if(ann&&ann.length)return ann.map((x,i)=>{const seg=(b.storyContent||[])[i]||{};return `<div class="storyseg" id="seg${i}"><h3>${annHtml(x.heading)}</h3>${seg.illustration?`<div class="segillus"><div class="emo">${esc(seg.illustration.emoji||'')}</div>${seg.illustration.caption?`<div class="cap">${x.caption?annHtml(x.caption):esc(seg.illustration.caption)}</div>`:''}</div>`:''}<p>${annHtml(x.text)}</p></div>`}).join('');
   return (b.storyContent||[]).map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${esc(x.heading)}</h3>${b.language==='en'?sentHtml(x,i):`<p>${esc(x.text)}</p>`}</div>`).join('');
 }
 function weekLabel(wk){
@@ -339,7 +352,7 @@ function applyZh(){
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
 fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v1.7')+' 雲端版'; $('#ver2').textContent=d.version||'v1.7'; render();
+  DATA=d; $('#ver').textContent=(d.version||'v1.8')+' 雲端版'; $('#ver2').textContent=d.version||'v1.8'; render();
 }).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
 </script>
 </body>
