@@ -30,6 +30,8 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
 .badge.want{background:#ffd60a;color:#5b4a00;font-size:20px}
 .badge.reading{background:#2f80ed;color:#fff;font-size:20px}
 .badge.done{background:#27ae60;color:#fff;font-size:20px}
+.badgestack{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.badgestack .badge{position:static}
+.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}
 .favmark{position:absolute;top:12px;right:12px;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cardbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .booktitle{font-size:27px;font-weight:800;line-height:1.55;cursor:pointer}
@@ -76,7 +78,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.5 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.6 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
@@ -94,7 +96,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v1.5</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
+<footer>宸宸每週課外讀物 <span id="ver2">v1.6</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
 let DATA=null, tab='current', lang='zh';
@@ -104,16 +106,23 @@ let zhuyin=localStorage.getItem(ZH_KEY)!=='off';
 const STATUS={unread:{label:'○未讀',cls:'unread'},want:{label:'🔖想讀',cls:'want'},reading:{label:'📖閱讀中',cls:'reading'},done:{label:'✅已讀完',cls:'done'}};
 function saveMarks(){localStorage.setItem(MARKS_KEY,JSON.stringify(marks))}
 function markOf(id){return marks[id]||{status:'unread',fav:false,updatedAt:0,progress:0,readSeconds:0,reachedBottom:false,want:false}}
-function requiredSeconds(b){const n=(b.storyContent||[]).reduce((a,x)=>a+(x.text||'').length,0);return Math.min(180,Math.max(120,Math.round(n*0.13)))}
+function requiredSeconds(b){const n=(b.storyContent||[]).reduce((a,x)=>a+(x.text||'').length,0);return b.language==='en'?Math.max(240,Math.min(360,Math.round(n*0.11))):Math.max(300,Math.min(480,Math.round(n*0.32)))}
 function autoStatus(b,m){
-  if(m.reachedBottom&&(m.readSeconds||0)>=requiredSeconds(b))return 'done';
-  if((m.progress||0)>0.05||(m.readSeconds||0)>=10)return 'reading';
-  if(m.want||m.status==='want')return 'want';
+  if(m.doneConfirmed)return 'done';
+  if((m.progress||0)>0.15&&((m.readSeconds||0)>30||(m.reachedBottom&&(m.readSeconds||0)>=3)))return 'reading';
   return 'unread';
 }
+function badgesHtml(b){
+  const m=markOf(b.id),st=STATUS[autoStatus(b,m)];
+  let h=`<div class="badgestack"><div class="badge ${st.cls}">${st.label}</div>`;
+  if(m.want&&autoStatus(b,m)==='unread')h+='<div class="badge want">🔖想讀</div>';
+  return h+'</div>';
+}
 function statusOf(b){const m=markOf(b.id);return STATUS[autoStatus(b,m)]}
-let trackTimer=null,trackId=null;
-function stopTracking(){if(trackTimer){clearInterval(trackTimer);trackTimer=null}trackId=null;saveMarks()}
+let trackTimer=null,trackId=null,lastActivity=0,ttsPlaying=false;
+function noteActivity(){lastActivity=Date.now()}
+['scroll','touchstart','touchmove','wheel','keydown','click'].forEach(ev=>window.addEventListener(ev,noteActivity,{passive:true}));
+function stopTracking(){if(trackTimer){clearInterval(trackTimer);trackTimer=null}trackId=null;stopTts();saveMarks()}
 function updateProgress(b){
   const el=document.getElementById('storysec'); if(!el)return;
   const r=el.getBoundingClientRect(), vh=window.innerHeight;
@@ -122,17 +131,25 @@ function updateProgress(b){
   const prog=Math.min(1,done/total);
   const m={...markOf(b.id)};
   if(prog>(m.progress||0))m.progress=prog;
-  if(r.bottom<=vh+60)m.reachedBottom=true;
+  const atBottom=r.bottom<=vh+60;
+  if(atBottom){
+    if((m.readSeconds||0)>=requiredSeconds(b)&&m.thresholdAt&&Date.now()>m.thresholdAt)m.doneConfirmed=true;
+    m.reachedBottom=true;
+  }
   m.status=autoStatus(b,m); m.updatedAt=Date.now(); marks[b.id]=m; saveMarks();
   const bar=document.getElementById('progbar'); if(bar)bar.style.width=Math.round((m.progress||0)*100)+'%';
   const badge=document.getElementById('detailbadge');
-  if(badge){const st=STATUS[m.status];badge.className='badge '+st.cls;badge.textContent=st.label}
+  if(badge)badge.innerHTML=badgesHtml(b)
 }
 function startTracking(b){
   stopTracking(); trackId=b.id;
+  lastActivity=Date.now();
   const tick=()=>{if(document.hidden)return;const el=document.getElementById('storysec');if(!el)return;
     const r=el.getBoundingClientRect();
-    if(r.bottom>0&&r.top<window.innerHeight){const m={...markOf(b.id)};m.readSeconds=(m.readSeconds||0)+1;m.status=autoStatus(b,m);marks[b.id]=m;saveMarks()}
+    const active=ttsPlaying||(Date.now()-lastActivity<=30000);
+    if(active&&r.bottom>0&&r.top<window.innerHeight){const m={...markOf(b.id)};const before=m.readSeconds||0;m.readSeconds=before+1;
+      if(before<requiredSeconds(b)&&m.readSeconds>=requiredSeconds(b))m.thresholdAt=Date.now();
+      m.status=autoStatus(b,m);marks[b.id]=m;saveMarks()}
     updateProgress(b)};
   trackTimer=setInterval(tick,1000);
   window.onscroll=()=>{if(trackId===b.id)updateProgress(b)};
@@ -160,14 +177,17 @@ function parasHtml(b,annKey,plain){return b.annotated?.[annKey]?annParas(b.annot
 function listHtml(b,annKey,plain){return (b.annotated?.[annKey]||plain||[]).map(x=>Array.isArray(x)?annHtml(x):esc(x))}
 function storyHtml(b){
   const ann=b.annotated?.storyContent;
-  if(ann&&ann.length)return ann.map(x=>`<h3>${annHtml(x.heading)}</h3><p>${annHtml(x.text)}</p>`).join('');
-  return (b.storyContent||[]).map(x=>`<h3>${esc(x.heading)}</h3><p>${esc(x.text)}</p>${x.hint?`<p class="storynote">💡 ${esc(x.hint)}</p>`:''}`).join('');
+  if(ann&&ann.length)return ann.map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${annHtml(x.heading)}</h3><p>${annHtml(x.text)}</p></div>`).join('');
+  return (b.storyContent||[]).map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${esc(x.heading)}</h3><p>${esc(x.text)}</p>${x.hint?`<p class="storynote">💡 ${esc(x.hint)}</p>`:''}</div>`).join('');
 }
 function weekLabel(wk){
   const d=new Date(wk+'T00:00:00'); const e=new Date(d); e.setDate(e.getDate()+6);
   const f=x=>`${x.getMonth()+1}/${x.getDate()}`;
   return `${d.getFullYear()}年 ${f(d)}（週六）～ ${f(e)} 這一週`;
 }
+const TAG_ZY={'英':'ㄧㄥ','文':'ㄨㄣˊ','繪':'ㄏㄨㄟˋ','本':'ㄅㄣˇ','歲':'ㄙㄨㄟˋ','適':'ㄕˋ','讀':'ㄉㄨˊ','有':'ㄧㄡˇ','注':'ㄓㄨˋ','音':'ㄧㄣ','繁':'ㄈㄢˊ','體':'ㄊㄧˇ','中':'ㄓㄨㄥ','譯':'ㄧˋ','書':'ㄕㄨ','日':'ㄖˋ','韓':'ㄏㄢˊ','國':'ㄍㄨㄛˊ','以':'ㄧˇ','上':'ㄕㄤˋ'};
+function tagHtml(t){return [...String(t)].map(c=>TAG_ZY[c]?`<span class="zc"><span>${esc(c)}</span>${zyHtml(TAG_ZY[c])}</span>`:esc(c)).join('')}
+function tagsHtml(b){return `<div class="tags"><span class="tag">${b.language==='en'?'English':tagHtml('有注音')}</span><span class="tag">${tagHtml((b.ageLabel||'')+'適讀')}</span><span class="tag">${b.language==='en'?tagHtml('英文繪本'):tagHtml((b.origin||'')+'書・繁體中文譯本')}</span>${(b.tags||[]).map(t=>`<span class="tag">${tagHtml(t)}</span>`).join('')}</div>`}
 function markButtons(b){
   const m=markOf(b.id), st=autoStatus(b,m);
   return `<div class="marks"><button class="markbtn ${st==='want'?'on-want':''}" data-want="1" data-id="${b.id}">🔖想讀</button>
@@ -180,24 +200,27 @@ function cardHtml(b){
     <div class="coverwrap">
       <img src="${esc(b.coverUrl)}" alt="${esc(b.title)}封面" data-open="${b.id}" loading="lazy"
            onerror="this.outerHTML='<div style=&quot;height:340px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;padding:20px;text-align:center&quot;>${esc(b.title)}</div>'">
-      <div class="badge ${st.cls}" id="detailbadge">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}
+      <div id="detailbadge">${badgesHtml(b)}</div>${m.fav?'<div class="favmark">❤️</div>':''}
     </div>
     <div class="cardbody">
       <div class="booktitle" data-open="${b.id}">${b.annotated?.title?annHtml(b.annotated.title):esc(b.title)}</div>
       <div class="byline">${b.annotated?.byline?annHtml(b.annotated.byline):esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''))}</div>
-      <div class="tags"><span class="tag">${b.language==='en'?'English':'有注音'}</span><span class="tag">${esc(b.ageLabel||'7歲以上')}適讀</span><span class="tag">${b.language==='en'?'英文繪本':esc(b.origin||'')+'書・繁體中文譯本'}</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      ${tagsHtml(b)}
       ${markButtons(b)}
     </div></article>`;
 }
 function render(){
   const books=(DATA.books||[]).filter(b=>(b.language||'zh')===lang); const cur=DATA.currentWeekKey;
   let html='';
+  const weeksAll=[...new Set(books.map(b=>b.weekKey))].sort().reverse();
+  const showWeek=books.some(b=>b.weekKey===cur)?cur:(weeksAll[0]||cur);
   if(tab==='current'){
-    const list=books.filter(b=>b.weekKey===cur);
-    html=list.length?`<div class="weekhead">📅 ${weekLabel(cur)}</div><div class="grid">${list.map(cardHtml).join('')}</div>`
+    const list=books.filter(b=>b.weekKey===showWeek);
+    const updating=showWeek!==cur||list.length<2;
+    html=list.length?`<div class="weekhead">📅 ${weekLabel(showWeek)}</div>${updating?'<div class="note">🔄 本週新書更新中，先看這一週的書。</div>':''}<div class="grid">${list.map(cardHtml).join('')}</div>`
       :'<div class="empty">本週的書還在路上，請稍後再來看看。</div>';
   }else if(tab==='past'){
-    const past=books.filter(b=>b.weekKey!==cur);
+    const past=books.filter(b=>b.weekKey!==showWeek);
     if(!past.length)html='<div class="empty">還沒有過去推薦。<br>每週六會新增兩本，舊書會依週別分組留在這裡，閱讀標記和收藏都會保留。</div>';
     else{
       const weeks=[...new Set(past.map(b=>b.weekKey))].sort().reverse();
@@ -218,19 +241,19 @@ function openDetail(id){
   d.innerHTML=`<button class="backbtn" id="back">← 回書架</button>
   <div class="detailgrid">
     <div><div class="detailcover"><img src="${esc(b.coverUrl)}" alt="${esc(b.title)}封面">
-      <div class="badge ${st.cls}" id="detailbadge">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}</div>
+      <div id="detailbadge">${badgesHtml(b)}</div>${m.fav?'<div class="favmark">❤️</div>':''}</div>
       <div style="margin-top:14px">${markButtons(b)}</div></div>
     <div>
       <div class="section"><div class="booktitle" style="cursor:default">${b.annotated?.title?annHtml(b.annotated.title):esc(b.title)}</div>
         <div class="byline" style="margin-top:8px">${b.annotated?.byline?annHtml(b.annotated.byline):esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''))}</div>
-        <div class="tags" style="margin:12px 0"><span class="tag">${b.language==='en'?'English':'有注音'}</span><span class="tag">${esc(b.ageLabel||'')}適讀</span><span class="tag">${b.language==='en'?'英文繪本':esc(b.origin||'')+'書・繁體中文譯本'}</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div style="margin:12px 0">${tagsHtml(b)}</div>
         <div class="meta">出版社：${esc(b.publisher||'')}・${esc(b.pages||'')}頁・ISBN ${esc(b.isbn||'')}</div>
         <div class="links" style="margin-top:14px">
           ${b.buyUrl?`<a href="${esc(b.buyUrl)}" target="_blank" rel="noopener">🛒 購買／查詢</a>`:''}
           ${b.libraryUrl?`<a href="${esc(b.libraryUrl)}" target="_blank" rel="noopener">🏫 圖書館查詢</a>`:''}
         </div></div>
       <div class="section"><h2>📖 內容簡介</h2>${parasHtml(b,'summary',b.summary)}</div>
-      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2><div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
+      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2>${b.language==='en'?'<div class="ttsbar"><button class="ttsbtn primary" id="ttsplay">▶️ Play 播放</button><button class="ttsbtn" id="ttspause">⏸️ Pause 暫停</button><button class="ttsbtn" id="ttsstop">⏹️ Stop 停止</button></div>':''}<div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
       <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${listHtml(b,'highlights',b.highlights).map(h=>`<div class="hlcard">${h}</div>`).join('')}</div>
         <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${listHtml(b,'storySteps',b.storySteps).map(x=>`<li>${x}</li>`).join('')}</ol></div>
       <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${b.annotated?.whyFit?annHtml(b.annotated.whyFit):esc(b.whyFit||'')}</p></div>
@@ -238,9 +261,34 @@ function openDetail(id){
     </div>
   </div>`;
   $('#back').onclick=closeDetail;
+  const tp=document.getElementById('ttsplay'); if(tp)tp.onclick=()=>playTts(b);
+  const tpa=document.getElementById('ttspause'); if(tpa)tpa.onclick=pauseTts;
+  const ts=document.getElementById('ttsstop'); if(ts)ts.onclick=stopTts;
   window.scrollTo(0,0);
   startTracking(b);
 }
+let ttsSeg=0,ttsBook=null;
+function highlightSeg(i){document.querySelectorAll('.storyseg').forEach((el,j)=>el.classList.toggle('playing',j===i));
+  const el=document.getElementById('seg'+i); if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+function speakSeg(i){
+  if(!ttsBook||i>=(ttsBook.storyContent||[]).length){stopTts();return}
+  ttsSeg=i; highlightSeg(i); noteActivity();
+  const seg=ttsBook.storyContent[i];
+  const u=new SpeechSynthesisUtterance(seg.heading+'. '+seg.text);
+  u.lang='en-US'; u.rate=0.82; u.pitch=1;
+  const v=speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang)); if(v)u.voice=v;
+  u.onend=()=>{if(ttsPlaying)speakSeg(i+1)};
+  u.onerror=()=>{if(ttsPlaying)speakSeg(i+1)};
+  speechSynthesis.speak(u);
+}
+function playTts(b){
+  if(!('speechSynthesis' in window)){alert('這個瀏覽器不支援朗讀');return}
+  if(ttsPlaying&&speechSynthesis.paused){speechSynthesis.resume();noteActivity();return}
+  speechSynthesis.cancel(); ttsBook=b; ttsPlaying=true; noteActivity(); speakSeg(0);
+}
+function pauseTts(){if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.pause()}
+function stopTts(){ttsPlaying=false;if('speechSynthesis' in window)speechSynthesis.cancel();
+  document.querySelectorAll('.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
 function closeDetail(){
   stopTracking(); window.onscroll=null;
   $('#detail').style.display='none'; $('#detail').innerHTML='';
@@ -270,7 +318,7 @@ function applyZh(){
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
 fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v1.5')+' 雲端版'; $('#ver2').textContent=d.version||'v1.5'; render();
+  DATA=d; $('#ver').textContent=(d.version||'v1.6')+' 雲端版'; $('#ver2').textContent=d.version||'v1.6'; render();
 }).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
 </script>
 </body>
