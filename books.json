@@ -1,5 +1,5 @@
 {
- "version": "v1.8",
+ "version": "v1.9",
  "currentWeekKey": "2026-12-26",
  "books": [
   {
@@ -13924,19 +13924,23 @@
      "sentences": [
       {
        "en": "Brown Bear, Brown Bear, what do you see?",
-       "zh": "棕熊，棕熊，你看到什麼？"
+       "zh": "棕熊，棕熊，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-222576d623.mp3"
       },
       {
        "en": "I see a red bird looking at me.",
-       "zh": "我看到一隻紅鳥在看我。"
+       "zh": "我看到一隻紅鳥在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-4d95414174.mp3"
       },
       {
        "en": "Red Bird, Red Bird, what do you see?",
-       "zh": "紅鳥，紅鳥，你看到什麼？"
+       "zh": "紅鳥，紅鳥，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-59ee9f3730.mp3"
       },
       {
        "en": "I see a yellow duck looking at me.",
-       "zh": "我看到一隻黃鴨子在看我。"
+       "zh": "我看到一隻黃鴨子在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-6fe72ca728.mp3"
       }
      ]
     },
@@ -13946,19 +13950,23 @@
      "sentences": [
       {
        "en": "Yellow Duck, Yellow Duck, what do you see?",
-       "zh": "黃鴨子，黃鴨子，你看到什麼？"
+       "zh": "黃鴨子，黃鴨子，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-028a2b7b3c.mp3"
       },
       {
        "en": "I see a blue horse looking at me.",
-       "zh": "我看到一匹藍馬在看我。"
+       "zh": "我看到一匹藍馬在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-33b854c034.mp3"
       },
       {
        "en": "Blue Horse, Blue Horse, what do you see?",
-       "zh": "藍馬，藍馬，你看到什麼？"
+       "zh": "藍馬，藍馬，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-de9af3e0c6.mp3"
       },
       {
        "en": "I see a green frog looking at me.",
-       "zh": "我看到一隻綠青蛙在看我。"
+       "zh": "我看到一隻綠青蛙在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-d6a622741f.mp3"
       }
      ]
     },
@@ -13968,19 +13976,23 @@
      "sentences": [
       {
        "en": "Green Frog, Green Frog, what do you see?",
-       "zh": "綠青蛙，綠青蛙，你看到什麼？"
+       "zh": "綠青蛙，綠青蛙，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-3ee39e0746.mp3"
       },
       {
        "en": "I see a purple cat looking at me.",
-       "zh": "我看到一隻紫貓在看我。"
+       "zh": "我看到一隻紫貓在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-38ff99425c.mp3"
       },
       {
        "en": "Purple Cat, Purple Cat, what do you see?",
-       "zh": "紫貓，紫貓，你看到什麼？"
+       "zh": "紫貓，紫貓，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-1524936ffd.mp3"
       },
       {
        "en": "I see a white dog looking at me.",
-       "zh": "我看到一隻白狗在看我。"
+       "zh": "我看到一隻白狗在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-a5f05a7b74.mp3"
       }
      ]
     },
@@ -13990,19 +14002,23 @@
      "sentences": [
       {
        "en": "White Dog, White Dog, what do you see?",
-       "zh": "白狗，白狗，你看到什麼？"
+       "zh": "白狗，白狗，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-fb96b8ea28.mp3"
       },
       {
        "en": "I see a black sheep looking at me.",
-       "zh": "我看到一隻黑羊在看我。"
+       "zh": "我看到一隻黑羊在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-5a7bc1c973.mp3"
       },
       {
        "en": "Black Sheep, Black Sheep, what do you see?",
-       "zh": "黑羊，黑羊，你看到什麼？"
+       "zh": "黑羊，黑羊，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-8edc97428b.mp3"
       },
       {
        "en": "I see a goldfish looking at me.",
-       "zh": "我看到一條金魚在看我。"
+       "zh": "我看到一條金魚在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-c519462417.mp3"
       }
      ]
     },
@@ -14012,23 +14028,28 @@
      "sentences": [
       {
        "en": "Goldfish, Goldfish, what do you see?",
-       "zh": "金魚，金魚，你看到什麼？"
+       "zh": "金魚，金魚，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-aec2a73623.mp3"
       },
       {
        "en": "I see a teacher looking at me.",
-       "zh": "我看到一位老師在看我。"
+       "zh": "我看到一位老師在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-60a5b1b77d.mp3"
       },
       {
        "en": "Teacher, Teacher, what do you see?",
-       "zh": "老師，老師，你看到什麼？"
+       "zh": "老師，老師，你看到什麼？",
+       "audioUrl": "audio/2026-12-26-en-1-7124ec4250.mp3"
       },
       {
        "en": "I see many children looking at me.",
-       "zh": "我看到好多小朋友在看我。"
+       "zh": "我看到好多小朋友在看我。",
+       "audioUrl": "audio/2026-12-26-en-1-a9d3710ad4.mp3"
       },
       {
        "en": "We see a brown bear, a red bird, a yellow duck, and many friends!",
-       "zh": "我們看到棕熊、紅鳥、黃鴨子，還有好多朋友！"
+       "zh": "我們看到棕熊、紅鳥、黃鴨子，還有好多朋友！",
+       "audioUrl": "audio/2026-12-26-en-1-90d5e721b0.mp3"
       }
      ]
     }
@@ -14084,27 +14105,33 @@
      "sentences": [
       {
        "en": "I write a letter to the zoo.",
-       "zh": "我寫一封信給動物園。"
+       "zh": "我寫一封信給動物園。",
+       "audioUrl": "audio/2026-12-26-en-2-7fc878f1ab.mp3"
       },
       {
        "en": "Dear Zoo, please send me a pet.",
-       "zh": "親愛的動物園，請寄一隻寵物給我。"
+       "zh": "親愛的動物園，請寄一隻寵物給我。",
+       "audioUrl": "audio/2026-12-26-en-2-6234e1c37c.mp3"
       },
       {
        "en": "The zoo sends me an elephant.",
-       "zh": "動物園寄了一隻大象給我。"
+       "zh": "動物園寄了一隻大象給我。",
+       "audioUrl": "audio/2026-12-26-en-2-776836dbc8.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The elephant is too big.",
-       "zh": "大象太大了。"
+       "zh": "大象太大了。",
+       "audioUrl": "audio/2026-12-26-en-2-e6962be2ed.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       }
      ]
     },
@@ -14114,35 +14141,43 @@
      "sentences": [
       {
        "en": "The zoo sends me a giraffe.",
-       "zh": "動物園寄了一隻長頸鹿給我。"
+       "zh": "動物園寄了一隻長頸鹿給我。",
+       "audioUrl": "audio/2026-12-26-en-2-976ae53e91.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The giraffe is too tall.",
-       "zh": "長頸鹿太高了。"
+       "zh": "長頸鹿太高了。",
+       "audioUrl": "audio/2026-12-26-en-2-892500ddf7.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       },
       {
        "en": "The zoo sends me a lion.",
-       "zh": "動物園寄了一隻獅子給我。"
+       "zh": "動物園寄了一隻獅子給我。",
+       "audioUrl": "audio/2026-12-26-en-2-2566ad5164.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The lion is too fierce.",
-       "zh": "獅子太兇了。"
+       "zh": "獅子太兇了。",
+       "audioUrl": "audio/2026-12-26-en-2-a76b62b2de.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       }
      ]
     },
@@ -14152,35 +14187,43 @@
      "sentences": [
       {
        "en": "The zoo sends me a camel.",
-       "zh": "動物園寄了一隻駱駝給我。"
+       "zh": "動物園寄了一隻駱駝給我。",
+       "audioUrl": "audio/2026-12-26-en-2-a117b04747.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The camel is too grumpy.",
-       "zh": "駱駝脾氣太壞了。"
+       "zh": "駱駝脾氣太壞了。",
+       "audioUrl": "audio/2026-12-26-en-2-4b95603a29.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       },
       {
        "en": "The zoo sends me a snake.",
-       "zh": "動物園寄了一條蛇給我。"
+       "zh": "動物園寄了一條蛇給我。",
+       "audioUrl": "audio/2026-12-26-en-2-ca953cb430.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The snake is too scary.",
-       "zh": "蛇太可怕了。"
+       "zh": "蛇太可怕了。",
+       "audioUrl": "audio/2026-12-26-en-2-f2e03ef79f.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       }
      ]
     },
@@ -14190,35 +14233,43 @@
      "sentences": [
       {
        "en": "The zoo sends me a monkey.",
-       "zh": "動物園寄了一隻猴子給我。"
+       "zh": "動物園寄了一隻猴子給我。",
+       "audioUrl": "audio/2026-12-26-en-2-bcd84ddbde.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The monkey is too naughty.",
-       "zh": "猴子太調皮了。"
+       "zh": "猴子太調皮了。",
+       "audioUrl": "audio/2026-12-26-en-2-c9246c62b4.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       },
       {
        "en": "The zoo sends me a frog.",
-       "zh": "動物園寄了一隻青蛙給我。"
+       "zh": "動物園寄了一隻青蛙給我。",
+       "audioUrl": "audio/2026-12-26-en-2-b716222d1b.mp3"
       },
       {
        "en": "Oh no!",
-       "zh": "喔，不行！"
+       "zh": "喔，不行！",
+       "audioUrl": "audio/2026-12-26-en-2-ed95254a70.mp3"
       },
       {
        "en": "The frog is too jumpy.",
-       "zh": "青蛙太愛跳了。"
+       "zh": "青蛙太愛跳了。",
+       "audioUrl": "audio/2026-12-26-en-2-a7c2beb323.mp3"
       },
       {
        "en": "I send it back.",
-       "zh": "我把牠送回去。"
+       "zh": "我把牠送回去。",
+       "audioUrl": "audio/2026-12-26-en-2-0f5671528a.mp3"
       }
      ]
     },
@@ -14228,35 +14279,43 @@
      "sentences": [
       {
        "en": "The zoo sends me one more pet.",
-       "zh": "動物園又寄了一隻寵物給我。"
+       "zh": "動物園又寄了一隻寵物給我。",
+       "audioUrl": "audio/2026-12-26-en-2-91b4fc0661.mp3"
       },
       {
        "en": "I open the box.",
-       "zh": "我打開箱子。"
+       "zh": "我打開箱子。",
+       "audioUrl": "audio/2026-12-26-en-2-600f4da0d7.mp3"
       },
       {
        "en": "It is a puppy!",
-       "zh": "是一隻小狗！"
+       "zh": "是一隻小狗！",
+       "audioUrl": "audio/2026-12-26-en-2-d082d765fc.mp3"
       },
       {
        "en": "The puppy is not too big.",
-       "zh": "小狗不會太大。"
+       "zh": "小狗不會太大。",
+       "audioUrl": "audio/2026-12-26-en-2-2b4a6ef8dc.mp3"
       },
       {
        "en": "The puppy is not too small.",
-       "zh": "小狗不會太小。"
+       "zh": "小狗不會太小。",
+       "audioUrl": "audio/2026-12-26-en-2-ce30e0be33.mp3"
       },
       {
        "en": "The puppy is just right.",
-       "zh": "小狗剛剛好。"
+       "zh": "小狗剛剛好。",
+       "audioUrl": "audio/2026-12-26-en-2-81abf1e7e8.mp3"
       },
       {
        "en": "I keep the puppy.",
-       "zh": "我把小狗留下來。"
+       "zh": "我把小狗留下來。",
+       "audioUrl": "audio/2026-12-26-en-2-640a21df7e.mp3"
       },
       {
        "en": "Thank you, Dear Zoo!",
-       "zh": "謝謝你，親愛的動物園！"
+       "zh": "謝謝你，親愛的動物園！",
+       "audioUrl": "audio/2026-12-26-en-2-23a28becbd.mp3"
       }
      ]
     }
