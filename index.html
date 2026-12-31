@@ -256,7 +256,6 @@ function openDetail(id){
       ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2>${b.language==='en'?'<div class="ttsbar"><button class="ttsbtn primary" id="ttsplay">▶️ Play 播放</button><button class="ttsbtn" id="ttspause">⏸️ Pause 暫停</button><button class="ttsbtn" id="ttsstop">⏹️ Stop 停止</button><button class="ttsbtn" id="ttsprev">⏮️ 上一句</button><button class="ttsbtn" id="ttsreplay">🔁 重播這句</button><button class="ttsbtn" id="ttsnext">⏭️ 下一句</button></div>':''}<div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
       <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${listHtml(b,'highlights',b.highlights).map(h=>`<div class="hlcard">${h}</div>`).join('')}</div>
         <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${listHtml(b,'storySteps',b.storySteps).map(x=>`<li>${x}</li>`).join('')}</ol></div>
-      <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${b.annotated?.whyFit?annHtml(b.annotated.whyFit):esc(b.whyFit||'')}</p></div>
       <div class="section"><h2>💬 讀完可以聊</h2><ol class="steps">${listHtml(b,'discussion',b.discussion).map(x=>`<li>${x}</li>`).join('')}</ol></div>
     </div>
   </div>`;
