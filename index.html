@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宸宸每週課外讀物</title>
+<meta name="description" content="每週兩本適合7歲二年級的課外讀物，國字加注音，舊書保留依週別分組。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='15' y='10' width='70' height='80' rx='8' fill='%23e4572e'/%3E%3Crect x='25' y='22' width='50' height='10' fill='%23fff'/%3E%3Crect x='25' y='40' width='38' height='8' fill='%23ffe3d3'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#fff8ec;color:#33302a}
+header{background:linear-gradient(135deg,#ff9a3d,#e4572e);color:#fff;padding:20px 16px 14px;text-align:center}
+header h1{margin:0;font-size:clamp(26px,5vw,40px);white-space:nowrap}
+header .sub{margin-top:6px;font-size:15px;opacity:.95}
+.ver{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 12px;margin-left:8px;font-size:14px;vertical-align:middle}
+.toolbar{position:sticky;top:0;background:#fff8ec;z-index:5;padding:12px 12px 8px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.tab{border:3px solid #e4572e;background:#fff;color:#e4572e;border-radius:999px;padding:10px 22px;font-size:19px;font-weight:700;cursor:pointer;min-height:52px}
+.tab[aria-pressed="true"]{background:#e4572e;color:#fff}
+.toggle{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;cursor:pointer;min-height:52px}
+main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
+.note{text-align:center;color:#6b6252;font-size:15px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:768px){.grid{grid-template-columns:1fr 1fr}}
+.weekhead{font-size:24px;font-weight:800;margin:26px 0 12px;color:#b23c17}
+.card{background:#fff;border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.10);overflow:hidden;display:flex;flex-direction:column}
+.coverwrap{position:relative;background:#f3e9d7}
+.coverwrap img{width:100%;height:340px;object-fit:contain;display:block;cursor:pointer}
+.badge{position:absolute;top:12px;left:12px;border-radius:12px;padding:8px 16px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.badge.unread{background:#222;color:#ffd60a;border:4px solid #ffd60a;font-size:28px}
+.badge.want{background:#ffd60a;color:#5b4a00;font-size:20px}
+.badge.reading{background:#2f80ed;color:#fff;font-size:20px}
+.badge.done{background:#27ae60;color:#fff;font-size:20px}
+.favmark{position:absolute;top:12px;right:12px;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.cardbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.booktitle{font-size:27px;font-weight:800;line-height:1.55;cursor:pointer}
+.byline{font-size:18px;color:#555;line-height:1.7}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:#fff1de;border:1.5px solid #f0b27a;color:#9a4a12;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700}
+.marks{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.markbtn{flex:1 1 auto;border:2.5px solid #ccc;background:#fff;border-radius:14px;padding:12px 6px;font-size:18px;font-weight:700;cursor:pointer;min-height:54px}
+.markbtn.on-unread{background:#222;color:#ffd60a;border-color:#ffd60a}
+.markbtn.on-want{background:#ffd60a;border-color:#d9b400}
+.markbtn.on-reading{background:#2f80ed;color:#fff;border-color:#2f80ed}
+.markbtn.on-done{background:#27ae60;color:#fff;border-color:#27ae60}
+.markbtn.on-fav{background:#ffe3ec;border-color:#e75480;color:#c2185b}
+.empty{text-align:center;font-size:20px;color:#6b6252;padding:50px 10px;line-height:1.9}
+/* 注音：國字右側直式，整串高約等於國字 */
+.zc{display:inline-flex;align-items:flex-start;margin-right:.14em}
+.zy{display:inline-flex;flex-direction:column;align-items:center;position:relative;line-height:1.02;margin-left:.03em;color:#8a4b12;font-weight:600}
+.zy .tone{position:absolute;right:-.42em;top:-.12em;font-size:.72em}
+.zy .neutral{position:absolute;top:-.55em;left:50%;transform:translateX(-50%);font-size:.8em}
+body.nozhuyin .zy{display:none}
+body.nozhuyin .zc{margin-right:0}
+/* 詳情 */
+#detail{display:none}
+.backbtn{border:3px solid #e4572e;background:#fff;color:#e4572e;border-radius:999px;padding:10px 24px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px;margin:8px 0 16px}
+.detailgrid{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:1024px){.detailgrid{grid-template-columns:380px 1fr}}
+.detailcover{position:relative;background:#f3e9d7;border-radius:20px;overflow:hidden}
+.detailcover img{width:100%;display:block}
+.section{background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(0,0,0,.08);padding:18px 20px;margin-bottom:18px}
+.section h2{margin:0 0 12px;font-size:24px;color:#b23c17}
+.section p{font-size:21px;line-height:2.05;margin:0 0 12px}
+.hl{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.hl{grid-template-columns:repeat(3,1fr)}}
+.hlcard{background:#fff6e8;border:2px solid #f6cf9f;border-radius:16px;padding:16px;font-size:20px;line-height:1.9;font-weight:700;text-align:center}
+.steps{font-size:21px;line-height:2.1;margin:0;padding-left:1.4em}
+.meta{font-size:17px;color:#555;line-height:1.9}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+.links a{background:#2a9d8f;color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-size:19px;font-weight:800}
+footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;line-height:1.9}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.2 雲端版</span></h1>
+  <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
+</header>
+<div class="toolbar" id="toolbar">
+  <button class="tab" data-tab="current" aria-pressed="true">本週推薦</button>
+  <button class="tab" data-tab="past" aria-pressed="false">過去推薦</button>
+  <button class="tab" data-tab="fav" aria-pressed="false">我的收藏</button>
+  <button class="toggle" id="zhtoggle" aria-pressed="true">注音：開</button>
+</div>
+<main>
+  <div id="listview">
+    <div class="note">點封面或書名看內容；閱讀標記存在這台裝置的瀏覽器裡。</div>
+    <div id="content">載入中…</div>
+  </div>
+  <div id="detail"></div>
+</main>
+<footer>宸宸每週課外讀物 <span id="ver2">v1.2</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六新增兩本，舊書保留。</footer>
+<script>
+const $=s=>document.querySelector(s);
+let DATA=null, tab='current';
+const MARKS_KEY='ccwb-marks-v1', ZH_KEY='ccwb-zhuyin-v1';
+let marks={}; try{marks=JSON.parse(localStorage.getItem(MARKS_KEY)||'{}')}catch(e){}
+let zhuyin=localStorage.getItem(ZH_KEY)!=='off';
+const STATUS={unread:{label:'○未讀',cls:'unread'},want:{label:'🔖想讀',cls:'want'},reading:{label:'📖閱讀中',cls:'reading'},done:{label:'✅已讀完',cls:'done'}};
+function saveMarks(){localStorage.setItem(MARKS_KEY,JSON.stringify(marks))}
+function markOf(id){return marks[id]||{status:'unread',fav:false,updatedAt:0}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* 注音渲染：右側直式，依符號個數縮放，整串約等於國字高 */
+function zyHtml(z){
+  let neutral=false,tone='';
+  if(z.startsWith('˙')){neutral=true;z=z.slice(1)}
+  const m=z.match(/[ˊˇˋ]$/); if(m){tone=m[0];z=z.slice(0,-1)}
+  if(z.endsWith('ˉ'))z=z.slice(0,-1);
+  const syms=[...z];
+  const size=syms.length<=1?0.82:(syms.length===2?0.54:0.38);
+  const inner=syms.map(s=>`<span>${esc(s)}</span>`).join('')
+    +(tone?`<span class="tone">${esc(tone)}</span>`:'')
+    +(neutral?'<span class="neutral">˙</span>':'');
+  return `<span class="zy" style="font-size:${size}em">${inner}</span>`;
+}
+function annHtml(arr){
+  if(!arr)return'';
+  return arr.map(x=>x.z?`<span class="zc"><span>${esc(x.t)}</span>${zyHtml(x.z)}</span>`:esc(x.t)).join('');
+}
+function annParas(paras){return (paras||[]).map(p=>`<p>${annHtml(p)}</p>`).join('')}
+function weekLabel(wk){
+  const d=new Date(wk+'T00:00:00'); const e=new Date(d); e.setDate(e.getDate()+6);
+  const f=x=>`${x.getMonth()+1}/${x.getDate()}`;
+  return `${d.getFullYear()}年 ${f(d)}（週六）～ ${f(e)} 這一週`;
+}
+function markButtons(b){
+  const m=markOf(b.id);
+  const btn=(st,label)=>`<button class="markbtn ${m.status===st?'on-'+st:''}" data-mark="${st}" data-id="${b.id}">${label}</button>`;
+  return `<div class="marks">${btn('unread','○未讀')}${btn('want','🔖想讀')}${btn('reading','📖閱讀中')}${btn('done','✅已讀完')}
+  <button class="markbtn ${m.fav?'on-fav':''}" data-fav="1" data-id="${b.id}">${m.fav?'❤️已收藏':'🤍收藏'}</button></div>`;
+}
+function cardHtml(b){
+  const m=markOf(b.id), st=STATUS[m.status]||STATUS.unread;
+  return `<article class="card">
+    <div class="coverwrap">
+      <img src="${esc(b.coverUrl)}" alt="${esc(b.title)}封面" data-open="${b.id}" loading="lazy"
+           onerror="this.outerHTML='<div style=&quot;height:340px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;padding:20px;text-align:center&quot;>${esc(b.title)}</div>'">
+      <div class="badge ${st.cls}">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}
+    </div>
+    <div class="cardbody">
+      <div class="booktitle" data-open="${b.id}">${annHtml(b.annotated?.title)||esc(b.title)}</div>
+      <div class="byline">${annHtml(b.annotated?.byline)||esc('作者 '+b.author)}</div>
+      <div class="tags"><span class="tag">有注音</span><span class="tag">${esc(b.ageLabel||'7歲以上')}適讀</span><span class="tag">${esc(b.origin||'')}書・繁體中文譯本</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      ${markButtons(b)}
+    </div></article>`;
+}
+function render(){
+  const books=DATA.books||[]; const cur=DATA.currentWeekKey;
+  let html='';
+  if(tab==='current'){
+    const list=books.filter(b=>b.weekKey===cur);
+    html=list.length?`<div class="weekhead">📅 ${weekLabel(cur)}</div><div class="grid">${list.map(cardHtml).join('')}</div>`
+      :'<div class="empty">本週的書還在路上，請稍後再來看看。</div>';
+  }else if(tab==='past'){
+    const past=books.filter(b=>b.weekKey!==cur);
+    if(!past.length)html='<div class="empty">還沒有過去推薦。<br>每週六會新增兩本，舊書會依週別分組留在這裡，閱讀標記和收藏都會保留。</div>';
+    else{
+      const weeks=[...new Set(past.map(b=>b.weekKey))].sort().reverse();
+      html=weeks.map(wk=>`<div class="weekhead">📅 ${weekLabel(wk)}</div><div class="grid">${past.filter(b=>b.weekKey===wk).map(cardHtml).join('')}</div>`).join('');
+    }
+  }else{
+    const favs=books.filter(b=>markOf(b.id).fav).sort((a,b2)=>markOf(b2.id).updatedAt-markOf(a.id).updatedAt);
+    html=favs.length?`<div class="grid">${favs.map(cardHtml).join('')}</div>`
+      :'<div class="empty">還沒有收藏的書。<br>在書卡上按「🤍收藏」，就會出現在這裡。</div>';
+  }
+  $('#content').innerHTML=html;
+}
+function openDetail(id){
+  const b=(DATA.books||[]).find(x=>x.id===id); if(!b)return;
+  const m=markOf(b.id), st=STATUS[m.status]||STATUS.unread;
+  $('#listview').style.display='none'; $('#toolbar').style.display='none';
+  const d=$('#detail'); d.style.display='block';
+  d.innerHTML=`<button class="backbtn" id="back">← 回書架</button>
+  <div class="detailgrid">
+    <div><div class="detailcover"><img src="${esc(b.coverUrl)}" alt="${esc(b.title)}封面">
+      <div class="badge ${st.cls}">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}</div>
+      <div style="margin-top:14px">${markButtons(b)}</div></div>
+    <div>
+      <div class="section"><div class="booktitle" style="cursor:default">${annHtml(b.annotated?.title)||esc(b.title)}</div>
+        <div class="byline" style="margin-top:8px">${annHtml(b.annotated?.byline)||''}</div>
+        <div class="tags" style="margin:12px 0"><span class="tag">有注音</span><span class="tag">${esc(b.ageLabel||'')}適讀</span><span class="tag">${esc(b.origin||'')}書・繁體中文譯本</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="meta">出版社：${esc(b.publisher||'')}・${esc(b.pages||'')}頁・ISBN ${esc(b.isbn||'')}</div>
+        <div class="links" style="margin-top:14px">
+          ${b.buyUrl?`<a href="${esc(b.buyUrl)}" target="_blank" rel="noopener">🛒 購買／查詢</a>`:''}
+          ${b.libraryUrl?`<a href="${esc(b.libraryUrl)}" target="_blank" rel="noopener">🏫 圖書館查詢</a>`:''}
+        </div></div>
+      <div class="section"><h2>📖 內容簡介</h2>${annParas(b.annotated?.summary)}</div>
+      <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${(b.annotated?.highlights||[]).map(h=>`<div class="hlcard">${annHtml(h)}</div>`).join('')}</div>
+        <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${(b.annotated?.storySteps||[]).map(s=>`<li>${annHtml(s)}</li>`).join('')}</ol></div>
+      <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${annHtml(b.annotated?.whyFit)}</p></div>
+      <div class="section"><h2>💬 讀完可以聊</h2><ol class="steps">${(b.annotated?.discussion||[]).map(s=>`<li>${annHtml(s)}</li>`).join('')}</ol></div>
+    </div>
+  </div>`;
+  $('#back').onclick=closeDetail;
+  window.scrollTo(0,0);
+}
+function closeDetail(){
+  $('#detail').style.display='none'; $('#detail').innerHTML='';
+  $('#listview').style.display=''; $('#toolbar').style.display='';
+  render();
+}
+document.addEventListener('click',e=>{
+  const open=e.target.closest('[data-open]'); if(open){openDetail(open.dataset.open);return}
+  const mb=e.target.closest('[data-mark]');
+  if(mb){const id=mb.dataset.id,m=markOf(id);
+    marks[id]={...m,status:mb.dataset.mark,updatedAt:Date.now()};saveMarks();
+    if($('#detail').style.display==='block')openDetail(id);else render();return}
+  const fb=e.target.closest('[data-fav]');
+  if(fb){const id=fb.dataset.id,m=markOf(id);
+    marks[id]={...m,fav:!m.fav,updatedAt:Date.now()};saveMarks();
+    if($('#detail').style.display==='block')openDetail(id);else render();return}
+  const tb=e.target.closest('.tab');
+  if(tb){tab=tb.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===tb?'true':'false'));render()}
+});
+function applyZh(){
+  document.body.classList.toggle('nozhuyin',!zhuyin);
+  const t=$('#zhtoggle'); t.textContent='注音：'+(zhuyin?'開':'關'); t.setAttribute('aria-pressed',zhuyin?'true':'false');
+}
+$('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
+applyZh();
+fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  DATA=d; $('#ver').textContent=(d.version||'v1.2')+' 雲端版'; $('#ver2').textContent=d.version||'v1.2'; render();
+}).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
+</script>
+</body>
+</html>

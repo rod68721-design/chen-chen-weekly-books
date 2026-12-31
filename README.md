@@ -1,0 +1,29 @@
+# 宸宸每週課外讀物（GitHub Pages 雲端版）
+
+每週兩本適合 7 歲二年級的課外讀物，國字＋注音（注音在國字右側直式），
+封面標記未讀／想讀／閱讀中／已讀完與收藏，標記存在該裝置瀏覽器 localStorage。
+
+網站：https://rod68721-design.github.io/chen-chen-weekly-books/
+
+## 每週更新方式
+
+只改 `books.json`，不要刪舊書：
+
+1. 在 `books` 陣列**新增**兩本新書（舊書全部保留，網站會依 `weekKey` 分組到「過去推薦」）。
+2. 把 `currentWeekKey` 改成新一週的週六日期（`YYYY-MM-DD`）。
+3. 每本書欄位：`id`（唯一，如 `2027-01-02-1`）、`weekKey`、`slot`、`title`、`author`、
+   `illustrator`、`translator`（國外書必填，繁體中文譯本）、`origin`、`publisher`、`pages`、
+   `isbn`、`ageLabel`、`hasZhuyin`、`coverUrl`（真實封面圖，出版社／書店公開圖）、
+   `buyUrl`、`libraryUrl`、`tags`、`summary`（段落以空行分隔）、`highlights`（3 項）、
+   `storySteps`（3 項）、`whyFit`、`discussion`（3 題）。
+4. `annotated` 為逐字注音：`title`／`byline`／`whyFit` 是 `[{t:字, z:注音}]` 陣列；
+   `summary`／`highlights`／`storySteps`／`discussion` 是「段落陣列的陣列」。
+   注音格式：聲調符號（ˊˇˋ）放字串尾、輕聲 ˙ 放字串頭、一聲可加 ˉ 或省略；
+   每個國字都要有注音，多音字依詞義選音，一／不注意變調。
+5. push 到 `main` 後 GitHub Actions 會自動部署 Pages。
+
+## 檔案
+
+- `index.html`：網站本體（讀 `books.json` 渲染）
+- `books.json`：書目資料（每週只改這個）
+- `.github/workflows/pages.yml`：Pages 自動部署
