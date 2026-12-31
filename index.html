@@ -31,7 +31,7 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
 .badge.reading{background:#2f80ed;color:#fff;font-size:20px}
 .badge.done{background:#27ae60;color:#fff;font-size:20px}
 .badgestack{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.badgestack .badge{position:static}
-.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}.sentpair{margin:0 0 14px;padding:8px 10px;border-radius:10px}.sent{display:block;border-radius:8px;padding:2px 4px}.sentzh{display:block;color:#6b6252;font-size:18px;line-height:1.7;padding:0 4px}.sentpair.playing{background:#fff1c9;outline:3px solid #f2b705}.sent.playing,.sentzh.playing{background:#ffe082;font-weight:700}
+.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}.sentplay{border:2px solid #2a9d8f;background:#fff;border-radius:999px;font-size:18px;padding:4px 12px;cursor:pointer;min-height:40px;vertical-align:middle}.sentpair{margin:0 0 14px;padding:8px 10px;border-radius:10px}.sent{display:block;border-radius:8px;padding:2px 4px}.sentzh{display:block;color:#6b6252;font-size:18px;line-height:1.7;padding:0 4px}.sentpair.playing{background:#fff1c9;outline:3px solid #f2b705}.sent.playing,.sentzh.playing{background:#ffe082;font-weight:700}
 .favmark{position:absolute;top:12px;right:12px;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cardbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .booktitle{font-size:27px;font-weight:800;line-height:1.55;cursor:pointer}
@@ -99,7 +99,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 <footer>宸宸每週課外讀物 <span id="ver2">v1.7</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
-let DATA=null, tab='current', lang='zh';
+let DATA=null, tab='current', lang='zh', currentBook=null;
 const MARKS_KEY='ccwb-marks-v1', ZH_KEY='ccwb-zhuyin-v1';
 let marks={}; try{marks=JSON.parse(localStorage.getItem(MARKS_KEY)||'{}')}catch(e){}
 let zhuyin=localStorage.getItem(ZH_KEY)!=='off';
@@ -235,7 +235,7 @@ function render(){
   $('#content').innerHTML=html;
 }
 function openDetail(id){
-  const b=(DATA.books||[]).find(x=>x.id===id); if(!b)return;
+  const b=(DATA.books||[]).find(x=>x.id===id); if(!b)return; currentBook=b;
   const m=markOf(b.id), st=statusOf(b);
   $('#listview').style.display='none'; $('#toolbar').style.display='none';
   const d=$('#detail'); d.style.display='block';
@@ -269,7 +269,7 @@ function openDetail(id){
 }
 let ttsSeg=0,ttsBook=null,ttsSents=[],ttsIdx=0,ttsPaused=false;
 function splitSents(text){return (String(text).match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(Boolean)}
-function sentHtml(segObj,seg){const pairs=segObj.sentences&&segObj.sentences.length?segObj.sentences:splitSents(segObj.text).map(en=>({en,zh:''}));return pairs.map((x,j)=>`<div class="sentpair" id="pair-${seg}-${j}"><span class="sent" id="sent-${seg}-${j}">${esc(x.en)}</span>${x.zh?`<span class="sentzh" id="sentzh-${seg}-${j}">${esc(x.zh)}</span>`:''}</div>`).join('')}
+function sentHtml(segObj,seg){const pairs=segObj.sentences&&segObj.sentences.length?segObj.sentences:splitSents(segObj.text).map(en=>({en,zh:''}));return pairs.map((x,j)=>`<div class="sentpair" id="pair-${seg}-${j}"><span class="sent" id="sent-${seg}-${j}">${esc(x.en)} <button class="sentplay" data-play="${seg}-${j}" aria-label="播放這一句">🔊</button></span>${x.zh?`<span class="sentzh" id="sentzh-${seg}-${j}">${esc(x.zh)}</span>`:''}</div>`).join('')}
 function buildSents(b){ttsSents=[];(b.storyContent||[]).forEach((seg,i)=>{splitSents(seg.text).forEach((t,j)=>ttsSents.push({seg:i,idx:j,text:t}))})}
 function highlightSent(){
   document.querySelectorAll('.sent.playing,.sentzh.playing,.sentpair.playing').forEach(el=>el.classList.remove('playing'));
@@ -288,8 +288,8 @@ function speakCurrent(){
   const u=new SpeechSynthesisUtterance(ttsSents[ttsIdx].text);
   u.lang='en-US'; u.rate=0.82; u.pitch=1;
   const v=speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang)); if(v)u.voice=v;
-  u.onend=()=>{if(ttsPlaying&&!ttsPaused)setTimeout(()=>{if(ttsPlaying&&!ttsPaused){ttsIdx++;speakCurrent()}},650)};
-  u.onerror=()=>{if(ttsPlaying&&!ttsPaused)setTimeout(()=>{ttsIdx++;speakCurrent()},650)};
+  u.onend=()=>{ttsPlaying=false;ttsPaused=false};
+  u.onerror=()=>{ttsPlaying=false;ttsPaused=false};
   speechSynthesis.speak(u);
 }
 function playTts(b){
@@ -302,6 +302,12 @@ function stopTts(){ttsPlaying=false;ttsPaused=false;if('speechSynthesis' in wind
   document.querySelectorAll('.sent.playing,.sentzh.playing,.sentpair.playing,.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
 function jumpSent(d){if(!ttsBook)return;speechSynthesis.cancel();ttsIdx=Math.max(0,Math.min(ttsSents.length-1,ttsIdx+d));ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
 function replaySent(){if(!ttsBook)return;speechSynthesis.cancel();ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
+function playSentence(b,seg,idx){
+  if(!('speechSynthesis' in window)){alert('這個瀏覽器不支援朗讀');return}
+  speechSynthesis.cancel(); ttsBook=b; buildSents(b);
+  const k=ttsSents.findIndex(x=>x.seg===seg&&x.idx===idx); if(k<0)return;
+  ttsIdx=k; ttsPlaying=true; ttsPaused=false; noteActivity(); speakCurrent();
+}
 function closeDetail(){
   stopTracking(); window.onscroll=null;
   $('#detail').style.display='none'; $('#detail').innerHTML='';
@@ -309,6 +315,8 @@ function closeDetail(){
   render();
 }
 document.addEventListener('click',e=>{
+  const pb=e.target.closest('[data-play]');
+  if(pb){const [seg,idx]=pb.dataset.play.split('-').map(Number);const bk=currentBook;if(bk)playSentence(bk,seg,idx);return}
   const open=e.target.closest('[data-open]'); if(open){openDetail(open.dataset.open);return}
   const mb=e.target.closest('[data-want]');
   if(mb){const id=mb.dataset.id,m={...markOf(id)};m.want=!m.want;
