@@ -31,7 +31,7 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
 .badge.reading{background:#2f80ed;color:#fff;font-size:20px}
 .badge.done{background:#27ae60;color:#fff;font-size:20px}
 .badgestack{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.badgestack .badge{position:static}
-.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}.sent{border-radius:8px;padding:2px 4px}.sent.playing{background:#ffe082;outline:3px solid #f2b705;font-weight:700}
+.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}.sentpair{margin:0 0 14px;padding:8px 10px;border-radius:10px}.sent{display:block;border-radius:8px;padding:2px 4px}.sentzh{display:block;color:#6b6252;font-size:18px;line-height:1.7;padding:0 4px}.sentpair.playing{background:#fff1c9;outline:3px solid #f2b705}.sent.playing,.sentzh.playing{background:#ffe082;font-weight:700}
 .favmark{position:absolute;top:12px;right:12px;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cardbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .booktitle{font-size:27px;font-weight:800;line-height:1.55;cursor:pointer}
@@ -78,7 +78,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.6 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.7 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
@@ -96,7 +96,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v1.6</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
+<footer>宸宸每週課外讀物 <span id="ver2">v1.7</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
 let DATA=null, tab='current', lang='zh';
@@ -178,7 +178,7 @@ function listHtml(b,annKey,plain){return (b.annotated?.[annKey]||plain||[]).map(
 function storyHtml(b){
   const ann=b.annotated?.storyContent;
   if(ann&&ann.length)return ann.map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${annHtml(x.heading)}</h3><p>${annHtml(x.text)}</p></div>`).join('');
-  return (b.storyContent||[]).map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${esc(x.heading)}</h3><p>${b.language==='en'?sentHtml(x.text,i):esc(x.text)}</p>${x.hint?`<p class="storynote">💡 ${esc(x.hint)}</p>`:''}</div>`).join('');
+  return (b.storyContent||[]).map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${esc(x.heading)}</h3>${b.language==='en'?sentHtml(x,i):`<p>${esc(x.text)}</p>`}</div>`).join('');
 }
 function weekLabel(wk){
   const d=new Date(wk+'T00:00:00'); const e=new Date(d); e.setDate(e.getDate()+6);
@@ -269,15 +269,18 @@ function openDetail(id){
 }
 let ttsSeg=0,ttsBook=null,ttsSents=[],ttsIdx=0,ttsPaused=false;
 function splitSents(text){return (String(text).match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(Boolean)}
-function sentHtml(text,seg){return splitSents(text).map((x,j)=>`<span class="sent" id="sent-${seg}-${j}">${esc(x)}</span>`).join(' ')}
+function sentHtml(segObj,seg){const pairs=segObj.sentences&&segObj.sentences.length?segObj.sentences:splitSents(segObj.text).map(en=>({en,zh:''}));return pairs.map((x,j)=>`<div class="sentpair" id="pair-${seg}-${j}"><span class="sent" id="sent-${seg}-${j}">${esc(x.en)}</span>${x.zh?`<span class="sentzh" id="sentzh-${seg}-${j}">${esc(x.zh)}</span>`:''}</div>`).join('')}
 function buildSents(b){ttsSents=[];(b.storyContent||[]).forEach((seg,i)=>{splitSents(seg.text).forEach((t,j)=>ttsSents.push({seg:i,idx:j,text:t}))})}
 function highlightSent(){
-  document.querySelectorAll('.sent.playing').forEach(el=>el.classList.remove('playing'));
+  document.querySelectorAll('.sent.playing,.sentzh.playing,.sentpair.playing').forEach(el=>el.classList.remove('playing'));
   document.querySelectorAll('.storyseg.playing').forEach(el=>el.classList.remove('playing'));
   const cur=ttsSents[ttsIdx]; if(!cur)return;
   const segEl=document.getElementById('seg'+cur.seg); if(segEl)segEl.classList.add('playing');
   const el=document.getElementById(`sent-${cur.seg}-${cur.idx}`);
-  if(el){el.classList.add('playing');el.scrollIntoView({behavior:'smooth',block:'center'})}
+  const zh=document.getElementById(`sentzh-${cur.seg}-${cur.idx}`);
+  const pair=document.getElementById(`pair-${cur.seg}-${cur.idx}`);
+  if(pair)pair.classList.add('playing'); if(zh)zh.classList.add('playing');
+  if(el){el.classList.add('playing');(pair||el).scrollIntoView({behavior:'smooth',block:'center'})}
 }
 function speakCurrent(){
   if(!ttsBook||ttsIdx>=ttsSents.length){stopTts();return}
@@ -296,7 +299,7 @@ function playTts(b){
 }
 function pauseTts(){if('speechSynthesis' in window&&speechSynthesis.speaking){ttsPaused=true;speechSynthesis.pause()}}
 function stopTts(){ttsPlaying=false;ttsPaused=false;if('speechSynthesis' in window)speechSynthesis.cancel();
-  document.querySelectorAll('.sent.playing,.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
+  document.querySelectorAll('.sent.playing,.sentzh.playing,.sentpair.playing,.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
 function jumpSent(d){if(!ttsBook)return;speechSynthesis.cancel();ttsIdx=Math.max(0,Math.min(ttsSents.length-1,ttsIdx+d));ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
 function replaySent(){if(!ttsBook)return;speechSynthesis.cancel();ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
 function closeDetail(){
@@ -328,7 +331,7 @@ function applyZh(){
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
 fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v1.6')+' 雲端版'; $('#ver2').textContent=d.version||'v1.6'; render();
+  DATA=d; $('#ver').textContent=(d.version||'v1.7')+' 雲端版'; $('#ver2').textContent=d.version||'v1.7'; render();
 }).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
 </script>
 </body>
