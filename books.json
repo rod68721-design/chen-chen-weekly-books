@@ -1,5 +1,5 @@
 {
- "version": "v1.4",
+ "version": "v1.5",
  "currentWeekKey": "2026-12-26",
  "books": [
   {
@@ -5982,7 +5982,8 @@
      "text": "國王沒有因為走音就放棄。他和阿橘一起動腦筋，一題一題解開謎題，慢慢建立信心。最後，演唱會成功了！這個故事告訴我們：第一次做事情會害怕，可是只要勇敢嘗試、找朋友幫忙，就能做到。書的最後還有歌曲，可以掃描跟著一起唱。解開謎題以後，小綠願意加入演唱會。國王站上舞台時，心裡一定還是有一點害怕，可是他已經練習過，也有很多朋友陪著他。演唱會成功了，大家都好開心。書的最後附有〈第一次王國進行曲〉，掃描就可以跟著唱。你也想挑戰什麼「第一次」呢？"
     }
    ],
-   "storyNote": "這是故事介紹的改述，不是原書的文字。想看完整的故事和圖畫，請看原書喔！"
+   "storyNote": "這是故事介紹的改述，不是原書的文字。想看完整的故事和圖畫，請看原書喔！",
+   "language": "zh"
   },
   {
    "id": "2026-12-26-2",
@@ -11729,7 +11730,146 @@
      "text": "小地瓜通過了考試，也發現個子小小的自己很會跑步，一樣很厲害。王地瓜校長說，每個地瓜都有不同的長相和個性，活出自己才是最重要的。這個故事告訴我們：不要取笑和自己不一樣的人，要欣賞每個人的優點，遇到困難就和朋友一起想辦法。通過考試的小地瓜交到了五個新朋友，也得到校長的鼓勵和讚美。他學到：真正的朋友不會取笑你，會尊重你，在你遇到困難時為你加油。個子小小的他，一樣可以跑得快、幫上忙。活出自己，就是最重要的事。"
     }
    ],
-   "storyNote": "這是故事介紹的改述，不是原書的文字。想看完整的故事和圖畫，請看原書喔！"
+   "storyNote": "這是故事介紹的改述，不是原書的文字。想看完整的故事和圖畫，請看原書喔！",
+   "language": "zh"
+  },
+  {
+   "id": "2026-12-26-en-1",
+   "weekKey": "2026-12-26",
+   "slot": 1,
+   "language": "en",
+   "title": "Pete the Cat: I Love My White Shoes",
+   "author": "Eric Litwin",
+   "illustrator": "James Dean",
+   "translator": "",
+   "origin": "English",
+   "publisher": "HarperCollins",
+   "pages": 40,
+   "isbn": "9780061906220",
+   "ageLabel": "4-8歲",
+   "hasZhuyin": false,
+   "coverUrl": "https://covers.openlibrary.org/b/isbn/9780061906220-L.jpg",
+   "buyUrl": "https://www.indigo.ca/products/pete-the-cat-i-love-my-white-shoes",
+   "libraryUrl": "https://openlibrary.org/books/OL32264975M/Pete_the_Cat",
+   "tags": [
+    "Colors",
+    "Song",
+    "Keep Going"
+   ],
+   "summary": "Pete is a blue cat. He has new white shoes, and he loves them very much. Pete walks down the street and sings a happy song.\n\nBut oh no! Pete steps in strawberries, blueberries, and mud. His shoes change color again and again. Does Pete cry? No! Pete keeps walking and keeps singing.",
+   "highlights": [
+    "White, red, blue, brown shoes",
+    "A happy song to sing along",
+    "Keep walking, keep smiling"
+   ],
+   "storySteps": [
+    "Pete loves his white shoes",
+    "His shoes change color",
+    "Pete keeps singing"
+   ],
+   "whyFit": "The words are short and easy, and the same song comes back again and again. It is great for learning colors in English and for singing along.",
+   "discussion": [
+    "What color are your shoes today?",
+    "Which color do you like best: red, blue, or brown?",
+    "When something goes wrong, what can you do to feel better?"
+   ],
+   "storyContent": [
+    {
+     "heading": "Pete and His New Shoes",
+     "text": "Pete is a blue cat. Today Pete has brand new white shoes. The shoes are clean and bright. Pete looks at his shoes and smiles. He loves his white shoes very much. Pete walks down the street. He walks slowly and happily. He sings a song about his shoes. The sun is warm. The street is quiet. Pete feels good. He does not walk fast. He enjoys every step. His white shoes go tap, tap, tap on the street. Pete is proud of his new shoes, and he wants everyone to see them.",
+     "hint": "Pete 有一雙新的白鞋，他很喜歡。"
+    },
+    {
+     "heading": "Red Shoes",
+     "text": "Then Pete sees a big pile of strawberries. Oh no! Pete steps in the strawberries. Squish, squish, squish! Now his white shoes are red. Pete stops and looks at his shoes. Are they white now? No, they are red. Does Pete cry? No, he does not cry. Pete smiles and keeps walking. He sings his song again, but now he sings about his red shoes. Red is a happy color too. Pete does not let a small problem stop his good day.",
+     "hint": "Pete 踩到草莓，鞋子變紅色，但他不哭。"
+    },
+    {
+     "heading": "Blue Shoes",
+     "text": "Pete walks and walks. Then he sees blueberries. Oh no! Pete steps in the blueberries. Squish, squish, squish! Now his red shoes are blue. Pete looks down. His shoes are not red now. They are blue, like the sky and like Pete himself. Does Pete cry? No, he does not cry. He keeps walking and keeps singing. Now he sings about his blue shoes. Pete likes blue very much. A new color can be fun too.",
+     "hint": "Pete 踩到藍莓，鞋子變藍色。"
+    },
+    {
+     "heading": "Brown Shoes and Wet Shoes",
+     "text": "Pete keeps walking. Then he steps in mud. Squish, squish, squish! Now his blue shoes are brown. Pete looks at his brown shoes. Does he cry? No! He sings about his brown shoes. Later, Pete steps in a bucket of water. Splash! Now his shoes are wet. They are not brown now. They are wet, wet, wet. Pete still does not cry. He shakes his feet a little and keeps walking. He sings and sings.",
+     "hint": "鞋子又變咖啡色，最後還濕了，Pete 還是唱歌。"
+    },
+    {
+     "heading": "Keep Walking, Keep Singing",
+     "text": "At the end of the walk, Pete's shoes are not new and white anymore. They have been red, blue, brown, and wet. But Pete is still happy. He learned something important: things can change, and that is okay. If you step in something and your shoes change color, you do not have to cry. You can keep walking. You can keep singing. You can enjoy the day. Pete loves his shoes, no matter what color they are. And Pete loves his happy walk too.",
+     "hint": "東西改變也沒關係，繼續走、繼續唱。"
+    }
+   ],
+   "storyNote": "This is a story retelling in our own words, not the words from the book. Please read the real book for the full story and pictures."
+  },
+  {
+   "id": "2026-12-26-en-2",
+   "weekKey": "2026-12-26",
+   "slot": 2,
+   "language": "en",
+   "title": "The Gruffalo",
+   "author": "Julia Donaldson",
+   "illustrator": "Axel Scheffler",
+   "translator": "",
+   "origin": "English",
+   "publisher": "Dial Books",
+   "pages": 32,
+   "isbn": "9780142403877",
+   "ageLabel": "3-7歲",
+   "hasZhuyin": false,
+   "coverUrl": "https://covers.openlibrary.org/b/isbn/9780142403877-L.jpg",
+   "buyUrl": "https://www.penguinrandomhouse.com/books/288946/the-gruffalo-by-julia-donaldson-illustrated-by-axel-scheffler/?aid=41015&linkid=PRH997AF6AB5F88&ref=PRH997AF6AB5F88",
+   "libraryUrl": "https://en.wikipedia.org/wiki/The_Gruffalo",
+   "tags": [
+    "Mouse",
+    "Wood",
+    "Clever"
+   ],
+   "summary": "A little mouse walks in a deep dark wood. A fox, an owl, and a snake all want to eat him. The clever mouse makes up a scary monster called a Gruffalo.\n\nBut then the mouse meets a real Gruffalo! Can the little mouse trick the big monster too?",
+   "highlights": [
+    "A clever little mouse",
+    "A made-up monster",
+    "A funny surprise ending"
+   ],
+   "storySteps": [
+    "The mouse meets hungry animals",
+    "He makes up a Gruffalo",
+    "He tricks everyone"
+   ],
+   "whyFit": "The story has a fun rhythm and the same pattern comes back many times. Children can guess what happens next and learn animal names in English.",
+   "discussion": [
+    "Which animal do you like: the fox, the owl, or the snake?",
+    "Was the mouse brave or clever? Why?",
+    "Can you make up a funny monster? What does it look like?"
+   ],
+   "storyContent": [
+    {
+     "heading": "A Mouse in the Wood",
+     "text": "A little mouse walks in a deep dark wood. The trees are tall. The wood is quiet. The mouse is small, but he is not afraid. He walks and looks for food. Then a fox comes. The fox smiles and says, come to my house for lunch. But the mouse knows the fox wants to eat him. The mouse is clever. He says, I cannot come. I am going to meet a Gruffalo. The fox asks, what is a Gruffalo? The mouse makes up a scary monster with big teeth and sharp claws. The fox runs away.",
+     "hint": "小老鼠遇到狐狸，編出可怕的 Gruffalo 嚇走他。"
+    },
+    {
+     "heading": "The Owl and the Snake",
+     "text": "The mouse walks on. Then an owl flies down. The owl says, come to my house for tea. But the mouse knows the owl wants to eat him too. Again, the mouse talks about the Gruffalo. He says the Gruffalo has big orange eyes and a black tongue. The owl is scared and flies away. Then a snake comes. The snake says, come to my house for a party. The mouse says no again. He tells the snake about the Gruffalo and its purple prickles. The snake slides away fast. The mouse smiles. His made-up monster works very well.",
+     "hint": "貓頭鷹和蛇也想吃老鼠，都被嚇跑了。"
+    },
+    {
+     "heading": "A Real Gruffalo!",
+     "text": "The mouse walks on and feels very clever. There is no such thing as a Gruffalo, he thinks. But then he hears a sound. He looks up. Oh no! A real Gruffalo is standing in front of him! The Gruffalo is big and strong. It has big teeth, sharp claws, orange eyes, and purple prickles. It looks just like the monster in the mouse's story. The Gruffalo wants to eat the mouse. The little mouse is in big trouble now. He must think fast.",
+     "hint": "真的 Gruffalo 出現了，小老鼠有危險！"
+    },
+    {
+     "heading": "The Clever Trick",
+     "text": "The mouse does not run away. He says to the Gruffalo, you cannot eat me. I am the scariest animal in the wood. The Gruffalo laughs. How can a little mouse be scary? The mouse says, walk behind me and see. So the mouse and the Gruffalo walk together. First they meet the snake. The snake sees the Gruffalo and slides away. Then they meet the owl. The owl sees the Gruffalo and flies away. Then they meet the fox. The fox sees the Gruffalo and runs away. The Gruffalo thinks the animals are afraid of the mouse.",
+     "hint": "老鼠讓 Gruffalo 跟在後面，動物們都逃跑。"
+    },
+    {
+     "heading": "The Scariest Animal",
+     "text": "Now the Gruffalo is scared too. It thinks the little mouse really is the scariest animal in the wood. The mouse looks at the Gruffalo and says he wants to eat Gruffalo for dinner. The big Gruffalo runs away fast! The wood is quiet again. The little mouse sits down and eats a nut. He is small, but he is very clever. He used his brain, not his muscles. And that is how a little mouse tricked a fox, an owl, a snake, and even a real Gruffalo.",
+     "hint": "小老鼠靠聰明嚇跑所有動物，安靜吃堅果。"
+    }
+   ],
+   "storyNote": "This is a story retelling in our own words, not the words from the book. Please read the real book for the full story and pictures."
   }
  ]
 }

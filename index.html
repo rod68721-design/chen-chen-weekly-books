@@ -76,10 +76,12 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.4 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.5 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
+  <button class="tab" data-lang="zh" aria-pressed="true">🇹🇼 國語</button>
+  <button class="tab" data-lang="en" aria-pressed="false">🇬🇧 英文</button>
   <button class="tab" data-tab="current" aria-pressed="true">本週推薦</button>
   <button class="tab" data-tab="past" aria-pressed="false">過去推薦</button>
   <button class="tab" data-tab="fav" aria-pressed="false">我的收藏</button>
@@ -92,10 +94,10 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v1.4</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六新增兩本，舊書保留。</footer>
+<footer>宸宸每週課外讀物 <span id="ver2">v1.5</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
-let DATA=null, tab='current';
+let DATA=null, tab='current', lang='zh';
 const MARKS_KEY='ccwb-marks-v1', ZH_KEY='ccwb-zhuyin-v1';
 let marks={}; try{marks=JSON.parse(localStorage.getItem(MARKS_KEY)||'{}')}catch(e){}
 let zhuyin=localStorage.getItem(ZH_KEY)!=='off';
@@ -154,6 +156,13 @@ function annHtml(arr){
   return arr.map(x=>x.z?`<span class="zc"><span>${esc(x.t)}</span>${zyHtml(x.z)}</span>`:esc(x.t)).join('');
 }
 function annParas(paras){return (paras||[]).map(p=>`<p>${annHtml(p)}</p>`).join('')}
+function parasHtml(b,annKey,plain){return b.annotated?.[annKey]?annParas(b.annotated[annKey]):String(plain||'').split(/\n\n+/).map(x=>`<p>${esc(x)}</p>`).join('')}
+function listHtml(b,annKey,plain){return (b.annotated?.[annKey]||plain||[]).map(x=>Array.isArray(x)?annHtml(x):esc(x))}
+function storyHtml(b){
+  const ann=b.annotated?.storyContent;
+  if(ann&&ann.length)return ann.map(x=>`<h3>${annHtml(x.heading)}</h3><p>${annHtml(x.text)}</p>`).join('');
+  return (b.storyContent||[]).map(x=>`<h3>${esc(x.heading)}</h3><p>${esc(x.text)}</p>${x.hint?`<p class="storynote">💡 ${esc(x.hint)}</p>`:''}`).join('');
+}
 function weekLabel(wk){
   const d=new Date(wk+'T00:00:00'); const e=new Date(d); e.setDate(e.getDate()+6);
   const f=x=>`${x.getMonth()+1}/${x.getDate()}`;
@@ -174,14 +183,14 @@ function cardHtml(b){
       <div class="badge ${st.cls}" id="detailbadge">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}
     </div>
     <div class="cardbody">
-      <div class="booktitle" data-open="${b.id}">${annHtml(b.annotated?.title)||esc(b.title)}</div>
-      <div class="byline">${annHtml(b.annotated?.byline)||esc('作者 '+b.author)}</div>
-      <div class="tags"><span class="tag">有注音</span><span class="tag">${esc(b.ageLabel||'7歲以上')}適讀</span><span class="tag">${esc(b.origin||'')}書・繁體中文譯本</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="booktitle" data-open="${b.id}">${b.annotated?.title?annHtml(b.annotated.title):esc(b.title)}</div>
+      <div class="byline">${b.annotated?.byline?annHtml(b.annotated.byline):esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''))}</div>
+      <div class="tags"><span class="tag">${b.language==='en'?'English':'有注音'}</span><span class="tag">${esc(b.ageLabel||'7歲以上')}適讀</span><span class="tag">${b.language==='en'?'英文繪本':esc(b.origin||'')+'書・繁體中文譯本'}</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
       ${markButtons(b)}
     </div></article>`;
 }
 function render(){
-  const books=DATA.books||[]; const cur=DATA.currentWeekKey;
+  const books=(DATA.books||[]).filter(b=>(b.language||'zh')===lang); const cur=DATA.currentWeekKey;
   let html='';
   if(tab==='current'){
     const list=books.filter(b=>b.weekKey===cur);
@@ -212,20 +221,20 @@ function openDetail(id){
       <div class="badge ${st.cls}" id="detailbadge">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}</div>
       <div style="margin-top:14px">${markButtons(b)}</div></div>
     <div>
-      <div class="section"><div class="booktitle" style="cursor:default">${annHtml(b.annotated?.title)||esc(b.title)}</div>
-        <div class="byline" style="margin-top:8px">${annHtml(b.annotated?.byline)||''}</div>
-        <div class="tags" style="margin:12px 0"><span class="tag">有注音</span><span class="tag">${esc(b.ageLabel||'')}適讀</span><span class="tag">${esc(b.origin||'')}書・繁體中文譯本</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="section"><div class="booktitle" style="cursor:default">${b.annotated?.title?annHtml(b.annotated.title):esc(b.title)}</div>
+        <div class="byline" style="margin-top:8px">${b.annotated?.byline?annHtml(b.annotated.byline):esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''))}</div>
+        <div class="tags" style="margin:12px 0"><span class="tag">${b.language==='en'?'English':'有注音'}</span><span class="tag">${esc(b.ageLabel||'')}適讀</span><span class="tag">${b.language==='en'?'英文繪本':esc(b.origin||'')+'書・繁體中文譯本'}</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
         <div class="meta">出版社：${esc(b.publisher||'')}・${esc(b.pages||'')}頁・ISBN ${esc(b.isbn||'')}</div>
         <div class="links" style="margin-top:14px">
           ${b.buyUrl?`<a href="${esc(b.buyUrl)}" target="_blank" rel="noopener">🛒 購買／查詢</a>`:''}
           ${b.libraryUrl?`<a href="${esc(b.libraryUrl)}" target="_blank" rel="noopener">🏫 圖書館查詢</a>`:''}
         </div></div>
-      <div class="section"><h2>📖 內容簡介</h2>${annParas(b.annotated?.summary)}</div>
-      ${(b.annotated?.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 故事內容</h2><div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${b.annotated.storyContent.map(s=>`<h3>${annHtml(s.heading)}</h3><p>${annHtml(s.text)}</p>`).join('')}${b.annotated?.storyNote?`<p class="storynote">${annHtml(b.annotated.storyNote)}</p>`:''}</div>`:''}
-      <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${(b.annotated?.highlights||[]).map(h=>`<div class="hlcard">${annHtml(h)}</div>`).join('')}</div>
-        <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${(b.annotated?.storySteps||[]).map(s=>`<li>${annHtml(s)}</li>`).join('')}</ol></div>
-      <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${annHtml(b.annotated?.whyFit)}</p></div>
-      <div class="section"><h2>💬 讀完可以聊</h2><ol class="steps">${(b.annotated?.discussion||[]).map(s=>`<li>${annHtml(s)}</li>`).join('')}</ol></div>
+      <div class="section"><h2>📖 內容簡介</h2>${parasHtml(b,'summary',b.summary)}</div>
+      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2><div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
+      <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${listHtml(b,'highlights',b.highlights).map(h=>`<div class="hlcard">${h}</div>`).join('')}</div>
+        <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${listHtml(b,'storySteps',b.storySteps).map(x=>`<li>${x}</li>`).join('')}</ol></div>
+      <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${b.annotated?.whyFit?annHtml(b.annotated.whyFit):esc(b.whyFit||'')}</p></div>
+      <div class="section"><h2>💬 讀完可以聊</h2><ol class="steps">${listHtml(b,'discussion',b.discussion).map(x=>`<li>${x}</li>`).join('')}</ol></div>
     </div>
   </div>`;
   $('#back').onclick=closeDetail;
@@ -249,7 +258,9 @@ document.addEventListener('click',e=>{
   if(fb){const id=fb.dataset.id,m=markOf(id);
     marks[id]={...m,fav:!m.fav,updatedAt:Date.now()};saveMarks();
     if($('#detail').style.display==='block'){const y=window.scrollY;openDetail(id);window.scrollTo(0,y)}else render();return}
-  const tb=e.target.closest('.tab');
+  const lb=e.target.closest('[data-lang]');
+  if(lb){lang=lb.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x===lb?'true':'false'));render();return}
+  const tb=e.target.closest('.tab[data-tab]');
   if(tb){tab=tb.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===tb?'true':'false'));render()}
 });
 function applyZh(){
@@ -259,7 +270,7 @@ function applyZh(){
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
 fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v1.4')+' 雲端版'; $('#ver2').textContent=d.version||'v1.4'; render();
+  DATA=d; $('#ver').textContent=(d.version||'v1.5')+' 雲端版'; $('#ver2').textContent=d.version||'v1.5'; render();
 }).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
 </script>
 </body>
