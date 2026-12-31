@@ -31,7 +31,7 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
 .badge.reading{background:#2f80ed;color:#fff;font-size:20px}
 .badge.done{background:#27ae60;color:#fff;font-size:20px}
 .badgestack{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.badgestack .badge{position:static}
-.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}
+.ttsbar{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ttsbtn{border:3px solid #2a9d8f;background:#fff;color:#177e70;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px}.ttsbtn.primary{background:#2a9d8f;color:#fff}.storyseg{border-radius:12px;padding:4px 10px;margin:0 -10px}.storyseg.playing{background:#fff1c9;outline:3px solid #f2b705}.sent{border-radius:8px;padding:2px 4px}.sent.playing{background:#ffe082;outline:3px solid #f2b705;font-weight:700}
 .favmark{position:absolute;top:12px;right:12px;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cardbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .booktitle{font-size:27px;font-weight:800;line-height:1.55;cursor:pointer}
@@ -178,7 +178,7 @@ function listHtml(b,annKey,plain){return (b.annotated?.[annKey]||plain||[]).map(
 function storyHtml(b){
   const ann=b.annotated?.storyContent;
   if(ann&&ann.length)return ann.map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${annHtml(x.heading)}</h3><p>${annHtml(x.text)}</p></div>`).join('');
-  return (b.storyContent||[]).map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${esc(x.heading)}</h3><p>${esc(x.text)}</p>${x.hint?`<p class="storynote">💡 ${esc(x.hint)}</p>`:''}</div>`).join('');
+  return (b.storyContent||[]).map((x,i)=>`<div class="storyseg" id="seg${i}"><h3>${esc(x.heading)}</h3><p>${b.language==='en'?sentHtml(x.text,i):esc(x.text)}</p>${x.hint?`<p class="storynote">💡 ${esc(x.hint)}</p>`:''}</div>`).join('');
 }
 function weekLabel(wk){
   const d=new Date(wk+'T00:00:00'); const e=new Date(d); e.setDate(e.getDate()+6);
@@ -253,7 +253,7 @@ function openDetail(id){
           ${b.libraryUrl?`<a href="${esc(b.libraryUrl)}" target="_blank" rel="noopener">🏫 圖書館查詢</a>`:''}
         </div></div>
       <div class="section"><h2>📖 內容簡介</h2>${parasHtml(b,'summary',b.summary)}</div>
-      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2>${b.language==='en'?'<div class="ttsbar"><button class="ttsbtn primary" id="ttsplay">▶️ Play 播放</button><button class="ttsbtn" id="ttspause">⏸️ Pause 暫停</button><button class="ttsbtn" id="ttsstop">⏹️ Stop 停止</button></div>':''}<div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
+      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2>${b.language==='en'?'<div class="ttsbar"><button class="ttsbtn primary" id="ttsplay">▶️ Play 播放</button><button class="ttsbtn" id="ttspause">⏸️ Pause 暫停</button><button class="ttsbtn" id="ttsstop">⏹️ Stop 停止</button><button class="ttsbtn" id="ttsprev">⏮️ 上一句</button><button class="ttsbtn" id="ttsreplay">🔁 重播這句</button><button class="ttsbtn" id="ttsnext">⏭️ 下一句</button></div>':''}<div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
       <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${listHtml(b,'highlights',b.highlights).map(h=>`<div class="hlcard">${h}</div>`).join('')}</div>
         <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${listHtml(b,'storySteps',b.storySteps).map(x=>`<li>${x}</li>`).join('')}</ol></div>
       <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${b.annotated?.whyFit?annHtml(b.annotated.whyFit):esc(b.whyFit||'')}</p></div>
@@ -264,31 +264,44 @@ function openDetail(id){
   const tp=document.getElementById('ttsplay'); if(tp)tp.onclick=()=>playTts(b);
   const tpa=document.getElementById('ttspause'); if(tpa)tpa.onclick=pauseTts;
   const ts=document.getElementById('ttsstop'); if(ts)ts.onclick=stopTts;
+  const tprev=document.getElementById('ttsprev'); if(tprev)tprev.onclick=()=>jumpSent(-1);
+  const tnext=document.getElementById('ttsnext'); if(tnext)tnext.onclick=()=>jumpSent(1);
+  const trep=document.getElementById('ttsreplay'); if(trep)trep.onclick=replaySent;
   window.scrollTo(0,0);
   startTracking(b);
 }
-let ttsSeg=0,ttsBook=null;
-function highlightSeg(i){document.querySelectorAll('.storyseg').forEach((el,j)=>el.classList.toggle('playing',j===i));
-  const el=document.getElementById('seg'+i); if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
-function speakSeg(i){
-  if(!ttsBook||i>=(ttsBook.storyContent||[]).length){stopTts();return}
-  ttsSeg=i; highlightSeg(i); noteActivity();
-  const seg=ttsBook.storyContent[i];
-  const u=new SpeechSynthesisUtterance(seg.heading+'. '+seg.text);
+let ttsSeg=0,ttsBook=null,ttsSents=[],ttsIdx=0,ttsPaused=false;
+function splitSents(text){return (String(text).match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(Boolean)}
+function sentHtml(text,seg){return splitSents(text).map((x,j)=>`<span class="sent" id="sent-${seg}-${j}">${esc(x)}</span>`).join(' ')}
+function buildSents(b){ttsSents=[];(b.storyContent||[]).forEach((seg,i)=>{splitSents(seg.text).forEach((t,j)=>ttsSents.push({seg:i,idx:j,text:t}))})}
+function highlightSent(){
+  document.querySelectorAll('.sent.playing').forEach(el=>el.classList.remove('playing'));
+  document.querySelectorAll('.storyseg.playing').forEach(el=>el.classList.remove('playing'));
+  const cur=ttsSents[ttsIdx]; if(!cur)return;
+  const segEl=document.getElementById('seg'+cur.seg); if(segEl)segEl.classList.add('playing');
+  const el=document.getElementById(`sent-${cur.seg}-${cur.idx}`);
+  if(el){el.classList.add('playing');el.scrollIntoView({behavior:'smooth',block:'center'})}
+}
+function speakCurrent(){
+  if(!ttsBook||ttsIdx>=ttsSents.length){stopTts();return}
+  highlightSent(); noteActivity();
+  const u=new SpeechSynthesisUtterance(ttsSents[ttsIdx].text);
   u.lang='en-US'; u.rate=0.82; u.pitch=1;
   const v=speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang)); if(v)u.voice=v;
-  u.onend=()=>{if(ttsPlaying)speakSeg(i+1)};
-  u.onerror=()=>{if(ttsPlaying)speakSeg(i+1)};
+  u.onend=()=>{if(ttsPlaying&&!ttsPaused)setTimeout(()=>{if(ttsPlaying&&!ttsPaused){ttsIdx++;speakCurrent()}},650)};
+  u.onerror=()=>{if(ttsPlaying&&!ttsPaused)setTimeout(()=>{ttsIdx++;speakCurrent()},650)};
   speechSynthesis.speak(u);
 }
 function playTts(b){
   if(!('speechSynthesis' in window)){alert('這個瀏覽器不支援朗讀');return}
-  if(ttsPlaying&&speechSynthesis.paused){speechSynthesis.resume();noteActivity();return}
-  speechSynthesis.cancel(); ttsBook=b; ttsPlaying=true; noteActivity(); speakSeg(0);
+  if(ttsPlaying&&ttsPaused){ttsPaused=false;speechSynthesis.resume();noteActivity();return}
+  speechSynthesis.cancel(); ttsBook=b; buildSents(b); ttsIdx=0; ttsPlaying=true; ttsPaused=false; noteActivity(); speakCurrent();
 }
-function pauseTts(){if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.pause()}
-function stopTts(){ttsPlaying=false;if('speechSynthesis' in window)speechSynthesis.cancel();
-  document.querySelectorAll('.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
+function pauseTts(){if('speechSynthesis' in window&&speechSynthesis.speaking){ttsPaused=true;speechSynthesis.pause()}}
+function stopTts(){ttsPlaying=false;ttsPaused=false;if('speechSynthesis' in window)speechSynthesis.cancel();
+  document.querySelectorAll('.sent.playing,.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
+function jumpSent(d){if(!ttsBook)return;speechSynthesis.cancel();ttsIdx=Math.max(0,Math.min(ttsSents.length-1,ttsIdx+d));ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
+function replaySent(){if(!ttsBook)return;speechSynthesis.cancel();ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
 function closeDetail(){
   stopTracking(); window.onscroll=null;
   $('#detail').style.display='none'; $('#detail').innerHTML='';
