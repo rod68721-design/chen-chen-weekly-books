@@ -62,6 +62,7 @@ body.nozhuyin .zc{margin-right:0}
 .section h2{margin:0 0 12px;font-size:24px;color:#b23c17}
 .section p{font-size:21px;line-height:2.05;margin:0 0 12px}
 .section h3{margin:18px 0 8px;font-size:22px;color:#7a4a12}
+.progwrap{background:#f3e9d7;border-radius:999px;height:16px;overflow:hidden;margin:4px 0 14px}.progbar{background:#2f80ed;height:100%;width:0%;transition:width .4s}
 .storynote{font-size:17px!important;color:#8a6d3b;background:#fff8e6;border-radius:12px;padding:10px 14px}
 .hl{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:768px){.hl{grid-template-columns:repeat(3,1fr)}}
@@ -75,7 +76,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.3 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.4 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
@@ -91,7 +92,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v1.3</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六新增兩本，舊書保留。</footer>
+<footer>宸宸每週課外讀物 <span id="ver2">v1.4</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
 let DATA=null, tab='current';
@@ -100,7 +101,40 @@ let marks={}; try{marks=JSON.parse(localStorage.getItem(MARKS_KEY)||'{}')}catch(
 let zhuyin=localStorage.getItem(ZH_KEY)!=='off';
 const STATUS={unread:{label:'○未讀',cls:'unread'},want:{label:'🔖想讀',cls:'want'},reading:{label:'📖閱讀中',cls:'reading'},done:{label:'✅已讀完',cls:'done'}};
 function saveMarks(){localStorage.setItem(MARKS_KEY,JSON.stringify(marks))}
-function markOf(id){return marks[id]||{status:'unread',fav:false,updatedAt:0}}
+function markOf(id){return marks[id]||{status:'unread',fav:false,updatedAt:0,progress:0,readSeconds:0,reachedBottom:false,want:false}}
+function requiredSeconds(b){const n=(b.storyContent||[]).reduce((a,x)=>a+(x.text||'').length,0);return Math.min(180,Math.max(120,Math.round(n*0.13)))}
+function autoStatus(b,m){
+  if(m.reachedBottom&&(m.readSeconds||0)>=requiredSeconds(b))return 'done';
+  if((m.progress||0)>0.05||(m.readSeconds||0)>=10)return 'reading';
+  if(m.want||m.status==='want')return 'want';
+  return 'unread';
+}
+function statusOf(b){const m=markOf(b.id);return STATUS[autoStatus(b,m)]}
+let trackTimer=null,trackId=null;
+function stopTracking(){if(trackTimer){clearInterval(trackTimer);trackTimer=null}trackId=null;saveMarks()}
+function updateProgress(b){
+  const el=document.getElementById('storysec'); if(!el)return;
+  const r=el.getBoundingClientRect(), vh=window.innerHeight;
+  const total=Math.max(1,r.height-vh*0.5);
+  const done=Math.min(total,Math.max(0,vh*0.5-r.top));
+  const prog=Math.min(1,done/total);
+  const m={...markOf(b.id)};
+  if(prog>(m.progress||0))m.progress=prog;
+  if(r.bottom<=vh+60)m.reachedBottom=true;
+  m.status=autoStatus(b,m); m.updatedAt=Date.now(); marks[b.id]=m; saveMarks();
+  const bar=document.getElementById('progbar'); if(bar)bar.style.width=Math.round((m.progress||0)*100)+'%';
+  const badge=document.getElementById('detailbadge');
+  if(badge){const st=STATUS[m.status];badge.className='badge '+st.cls;badge.textContent=st.label}
+}
+function startTracking(b){
+  stopTracking(); trackId=b.id;
+  const tick=()=>{if(document.hidden)return;const el=document.getElementById('storysec');if(!el)return;
+    const r=el.getBoundingClientRect();
+    if(r.bottom>0&&r.top<window.innerHeight){const m={...markOf(b.id)};m.readSeconds=(m.readSeconds||0)+1;m.status=autoStatus(b,m);marks[b.id]=m;saveMarks()}
+    updateProgress(b)};
+  trackTimer=setInterval(tick,1000);
+  window.onscroll=()=>{if(trackId===b.id)updateProgress(b)};
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 /* 注音渲染：右側直式，依符號個數縮放，整串約等於國字高 */
 function zyHtml(z){
@@ -126,18 +160,18 @@ function weekLabel(wk){
   return `${d.getFullYear()}年 ${f(d)}（週六）～ ${f(e)} 這一週`;
 }
 function markButtons(b){
-  const m=markOf(b.id);
-  const btn=(st,label)=>`<button class="markbtn ${m.status===st?'on-'+st:''}" data-mark="${st}" data-id="${b.id}">${label}</button>`;
-  return `<div class="marks">${btn('unread','○未讀')}${btn('want','🔖想讀')}${btn('reading','📖閱讀中')}${btn('done','✅已讀完')}
-  <button class="markbtn ${m.fav?'on-fav':''}" data-fav="1" data-id="${b.id}">${m.fav?'❤️已收藏':'🤍收藏'}</button></div>`;
+  const m=markOf(b.id), st=autoStatus(b,m);
+  return `<div class="marks"><button class="markbtn ${st==='want'?'on-want':''}" data-want="1" data-id="${b.id}">🔖想讀</button>
+  <button class="markbtn ${m.fav?'on-fav':''}" data-fav="1" data-id="${b.id}">${m.fav?'❤️已收藏':'🤍收藏'}</button></div>
+  <div class="note" style="text-align:left;margin:8px 0 0">未讀／閱讀中／已讀完會依閱讀進度自動標記。</div>`;
 }
 function cardHtml(b){
-  const m=markOf(b.id), st=STATUS[m.status]||STATUS.unread;
+  const m=markOf(b.id), st=statusOf(b);
   return `<article class="card">
     <div class="coverwrap">
       <img src="${esc(b.coverUrl)}" alt="${esc(b.title)}封面" data-open="${b.id}" loading="lazy"
            onerror="this.outerHTML='<div style=&quot;height:340px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;padding:20px;text-align:center&quot;>${esc(b.title)}</div>'">
-      <div class="badge ${st.cls}">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}
+      <div class="badge ${st.cls}" id="detailbadge">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}
     </div>
     <div class="cardbody">
       <div class="booktitle" data-open="${b.id}">${annHtml(b.annotated?.title)||esc(b.title)}</div>
@@ -169,13 +203,13 @@ function render(){
 }
 function openDetail(id){
   const b=(DATA.books||[]).find(x=>x.id===id); if(!b)return;
-  const m=markOf(b.id), st=STATUS[m.status]||STATUS.unread;
+  const m=markOf(b.id), st=statusOf(b);
   $('#listview').style.display='none'; $('#toolbar').style.display='none';
   const d=$('#detail'); d.style.display='block';
   d.innerHTML=`<button class="backbtn" id="back">← 回書架</button>
   <div class="detailgrid">
     <div><div class="detailcover"><img src="${esc(b.coverUrl)}" alt="${esc(b.title)}封面">
-      <div class="badge ${st.cls}">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}</div>
+      <div class="badge ${st.cls}" id="detailbadge">${st.label}</div>${m.fav?'<div class="favmark">❤️</div>':''}</div>
       <div style="margin-top:14px">${markButtons(b)}</div></div>
     <div>
       <div class="section"><div class="booktitle" style="cursor:default">${annHtml(b.annotated?.title)||esc(b.title)}</div>
@@ -187,7 +221,7 @@ function openDetail(id){
           ${b.libraryUrl?`<a href="${esc(b.libraryUrl)}" target="_blank" rel="noopener">🏫 圖書館查詢</a>`:''}
         </div></div>
       <div class="section"><h2>📖 內容簡介</h2>${annParas(b.annotated?.summary)}</div>
-      ${(b.annotated?.storyContent||[]).length?`<div class="section"><h2>📚 故事內容</h2>${b.annotated.storyContent.map(s=>`<h3>${annHtml(s.heading)}</h3><p>${annHtml(s.text)}</p>`).join('')}${b.annotated?.storyNote?`<p class="storynote">${annHtml(b.annotated.storyNote)}</p>`:''}</div>`:''}
+      ${(b.annotated?.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 故事內容</h2><div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${b.annotated.storyContent.map(s=>`<h3>${annHtml(s.heading)}</h3><p>${annHtml(s.text)}</p>`).join('')}${b.annotated?.storyNote?`<p class="storynote">${annHtml(b.annotated.storyNote)}</p>`:''}</div>`:''}
       <div class="section"><h2>⭐ 故事亮點</h2><div class="hl">${(b.annotated?.highlights||[]).map(h=>`<div class="hlcard">${annHtml(h)}</div>`).join('')}</div>
         <h2 style="margin-top:20px">🧭 故事怎麼走</h2><ol class="steps">${(b.annotated?.storySteps||[]).map(s=>`<li>${annHtml(s)}</li>`).join('')}</ol></div>
       <div class="section"><h2>💡 為什麼適合宸宸</h2><p>${annHtml(b.annotated?.whyFit)}</p></div>
@@ -196,22 +230,25 @@ function openDetail(id){
   </div>`;
   $('#back').onclick=closeDetail;
   window.scrollTo(0,0);
+  startTracking(b);
 }
 function closeDetail(){
+  stopTracking(); window.onscroll=null;
   $('#detail').style.display='none'; $('#detail').innerHTML='';
   $('#listview').style.display=''; $('#toolbar').style.display='';
   render();
 }
 document.addEventListener('click',e=>{
   const open=e.target.closest('[data-open]'); if(open){openDetail(open.dataset.open);return}
-  const mb=e.target.closest('[data-mark]');
-  if(mb){const id=mb.dataset.id,m=markOf(id);
-    marks[id]={...m,status:mb.dataset.mark,updatedAt:Date.now()};saveMarks();
-    if($('#detail').style.display==='block')openDetail(id);else render();return}
+  const mb=e.target.closest('[data-want]');
+  if(mb){const id=mb.dataset.id,m={...markOf(id)};m.want=!m.want;
+    const bk=(DATA.books||[]).find(x=>x.id===id); if(bk)m.status=autoStatus(bk,m);
+    m.updatedAt=Date.now();marks[id]=m;saveMarks();
+    if($('#detail').style.display==='block'){const y=window.scrollY;openDetail(id);window.scrollTo(0,y)}else render();return}
   const fb=e.target.closest('[data-fav]');
   if(fb){const id=fb.dataset.id,m=markOf(id);
     marks[id]={...m,fav:!m.fav,updatedAt:Date.now()};saveMarks();
-    if($('#detail').style.display==='block')openDetail(id);else render();return}
+    if($('#detail').style.display==='block'){const y=window.scrollY;openDetail(id);window.scrollTo(0,y)}else render();return}
   const tb=e.target.closest('.tab');
   if(tb){tab=tb.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===tb?'true':'false'));render()}
 });
@@ -222,7 +259,7 @@ function applyZh(){
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
 fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v1.3')+' 雲端版'; $('#ver2').textContent=d.version||'v1.3'; render();
+  DATA=d; $('#ver').textContent=(d.version||'v1.4')+' 雲端版'; $('#ver2').textContent=d.version||'v1.4'; render();
 }).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
 </script>
 </body>
