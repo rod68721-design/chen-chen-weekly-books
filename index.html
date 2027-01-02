@@ -46,13 +46,18 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
 .markbtn.on-done{background:#27ae60;color:#fff;border-color:#27ae60}
 .markbtn.on-fav{background:#ffe3ec;border-color:#e75480;color:#c2185b}
 .empty{text-align:center;font-size:20px;color:#6b6252;padding:50px 10px;line-height:1.9}
-/* 注音：國字右側直式，整串高約等於國字 */
-.zc{display:inline-flex;align-items:flex-start;margin-right:.14em}
-.zy{display:inline-flex;flex-direction:column;align-items:center;position:relative;line-height:1.02;margin-left:.03em;color:#8a4b12;font-weight:600}
-.zy .tone{position:absolute;right:-.42em;top:-.12em;font-size:.72em}
-.zy .neutral{position:absolute;top:-.55em;left:50%;transform:translateX(-50%);font-size:.8em}
+/* 注音：國字右側直式，整串高約等於國字、與國字上下對齊（範例：三嘻行動哇）
+   作法：.zc 只包國字本身（line-height:1），注音絕對定位貼右側並以國字中心垂直置中，
+   不受外層 line-height（標題1.55/內文2.1）影響，避免上下錯位；右側預留注音+聲調寬度。 */
+.zc{position:relative;display:inline-block;line-height:1;margin-right:.70em;vertical-align:baseline}
+.zy{position:absolute;left:calc(100% + .04em);top:50%;transform:translateY(-52%);display:flex;flex-direction:column;align-items:center;justify-content:center;width:1em;line-height:1.04;color:#8a4b12;font-weight:600}
+.zy>span{display:block;line-height:1.04}
+.zy .tone{position:absolute;right:-.58em;top:-.22em;font-size:.78em;line-height:1}
+.zy .neutral{position:absolute;top:-.52em;left:50%;transform:translateX(-50%);font-size:.85em;line-height:1}
+.zc:has(>.zy.tone1){margin-right:.88em}
 body.nozhuyin .zy{display:none}
 body.nozhuyin .zc{margin-right:0}
+body.nozhuyin .zc:has(>.zy.tone1){margin-right:0}
 /* 詳情 */
 #detail{display:none}
 .backbtn{border:3px solid #e4572e;background:#fff;color:#e4572e;border-radius:999px;padding:10px 24px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px;margin:8px 0 16px}
@@ -91,7 +96,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v1.9 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v2.0 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
@@ -109,8 +114,11 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v1.9</span>（GitHub Pages 雲端版）<br>封面圖來源：誠品線上書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
-<script src="audio-data.js"></script>
+<footer>宸宸每週課外讀物 <span id="ver2">v2.0</span>（GitHub Pages 雲端版）<br>封面圖來源：各出版社／台灣書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
+<script src="audio-data-1.js"></script>
+<script src="audio-data-2.js"></script>
+<script src="audio-data-3.js"></script>
+<script src="audio-data-4.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 let DATA=null, tab='current', lang='zh', currentBook=null;
@@ -172,15 +180,15 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 /* 注音渲染：右側直式，依符號個數縮放，整串約等於國字高 */
 function zyHtml(z){
   let neutral=false,tone='';
-  if(z.startsWith('˙')){neutral=true;z=z.slice(1)}
+  if(z.startsWith('˙')){neutral=true;z=z.slice(1)} if(z.endsWith('˙')){neutral=true;z=z.slice(0,-1)}
   const m=z.match(/[ˊˇˋ]$/); if(m){tone=m[0];z=z.slice(0,-1)}
   if(z.endsWith('ˉ'))z=z.slice(0,-1);
   const syms=[...z];
-  const size=syms.length<=1?0.82:(syms.length===2?0.54:0.38);
+  const size=syms.length<=1?0.60:(syms.length===2?0.45:0.34);
   const inner=syms.map(s=>`<span>${esc(s)}</span>`).join('')
     +(tone?`<span class="tone">${esc(tone)}</span>`:'')
     +(neutral?'<span class="neutral">˙</span>':'');
-  return `<span class="zy" style="font-size:${size}em">${inner}</span>`;
+  return `<span class="zy${syms.length<=1&&tone?' tone1':''}" style="font-size:${size}em">${inner}</span>`;
 }
 function annHtml(arr){
   if(!arr)return'';
@@ -199,9 +207,12 @@ function weekLabel(wk){
   const f=x=>`${x.getMonth()+1}/${x.getDate()}`;
   return `${d.getFullYear()}年 ${f(d)}（週六）～ ${f(e)} 這一週`;
 }
-const TAG_ZY={'英':'ㄧㄥ','文':'ㄨㄣˊ','繪':'ㄏㄨㄟˋ','本':'ㄅㄣˇ','歲':'ㄙㄨㄟˋ','適':'ㄕˋ','讀':'ㄉㄨˊ','有':'ㄧㄡˇ','注':'ㄓㄨˋ','音':'ㄧㄣ','繁':'ㄈㄢˊ','體':'ㄊㄧˇ','中':'ㄓㄨㄥ','譯':'ㄧˋ','書':'ㄕㄨ','日':'ㄖˋ','韓':'ㄏㄢˊ','國':'ㄍㄨㄛˊ','以':'ㄧˇ','上':'ㄕㄤˋ'};
-function tagHtml(t){return [...String(t)].map(c=>TAG_ZY[c]?`<span class="zc"><span>${esc(c)}</span>${zyHtml(TAG_ZY[c])}</span>`:esc(c)).join('')}
-function tagsHtml(b){return `<div class="tags"><span class="tag">${b.language==='en'?'English':tagHtml('有注音')}</span><span class="tag">${tagHtml((b.ageLabel||'')+'適讀')}</span><span class="tag">${b.language==='en'?tagHtml('英文繪本'):tagHtml((b.origin||'')+'書・繁體中文譯本')}</span>${(b.tags||[]).map(t=>`<span class="tag">${tagHtml(t)}</span>`).join('')}</div>`}
+function bylineHtml(b){ /* 作者/繪者/譯者不加注音（2027-01-02 使用者定案：只有書名與故事內容有注音） */
+  if(b.language==='en')return esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''));
+  const parts=[b.author?'作者 '+b.author:'',b.illustrator?'繪者 '+b.illustrator:'',b.translator?'譯者 '+b.translator:''].filter(Boolean);
+  return esc(parts.join('　')||(b.annotated?.byline||[]).map(x=>x.t).join(''));
+}
+function tagsHtml(b){return `<div class="tags"><span class="tag">${b.language==='en'?'English':'有注音'}</span><span class="tag">${esc((b.ageLabel||'')+'適讀')}</span><span class="tag">${b.language==='en'?'英文繪本':esc((b.origin||'')+'書・繁體中文譯本')}</span>${(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`}
 function markButtons(b){
   const m=markOf(b.id), st=autoStatus(b,m);
   return `<div class="marks"><button class="markbtn ${st==='want'?'on-want':''}" data-want="1" data-id="${b.id}">🔖想讀</button>
@@ -218,7 +229,7 @@ function cardHtml(b){
     </div>
     <div class="cardbody">
       <div class="booktitle" data-open="${b.id}">${b.annotated?.title?annHtml(b.annotated.title):esc(b.title)}</div>
-      <div class="byline">${b.annotated?.byline?annHtml(b.annotated.byline):esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''))}</div>
+      <div class="byline">${bylineHtml(b)}</div>
       ${tagsHtml(b)}
       <div class="byline" style="font-size:17px">${esc((b.summary||'').split(/[。！？.!?]/)[0])}${b.language==='en'?'.':'。'}</div>
       ${markButtons(b)}
@@ -260,24 +271,21 @@ function openDetail(id){
       <div style="margin-top:14px">${markButtons(b)}</div></div>
     <div>
       <div class="section"><div class="booktitle" style="cursor:default">${b.annotated?.title?annHtml(b.annotated.title):esc(b.title)}</div>
-        <div class="byline" style="margin-top:8px">${b.annotated?.byline?annHtml(b.annotated.byline):esc('By '+b.author+(b.illustrator?' · Pictures by '+b.illustrator:''))}</div>
+        <div class="byline" style="margin-top:8px">${bylineHtml(b)}</div>
         <div style="margin:12px 0">${tagsHtml(b)}</div>
         <div class="meta">出版社：${esc(b.publisher||'')}・${esc(b.pages||'')}頁・ISBN ${esc(b.isbn||'')}</div>
         <div class="links" style="margin-top:14px">
           ${b.buyUrl?`<a href="${esc(b.buyUrl)}" target="_blank" rel="noopener">🛒 購買／查詢</a>`:''}
           ${b.libraryUrl?`<a href="${esc(b.libraryUrl)}" target="_blank" rel="noopener">🏫 圖書館查詢</a>`:''}
         </div></div>
-      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2>${b.language==='en'?'<div class="ttsbar"><button class="ttsbtn primary" id="ttsplay">▶️ 全篇播放</button><button class="ttsbtn" id="ttspause">⏸️ Pause 暫停</button><button class="ttsbtn" id="ttsstop">⏹️ Stop 停止</button><button class="ttsbtn" id="ttsprev">⏮️ 上一句</button><button class="ttsbtn" id="ttsreplay">🔁 重播這句</button><button class="ttsbtn" id="ttsnext">⏭️ 下一句</button></div>':''}<div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${b.annotated?.storyNote?annHtml(b.annotated.storyNote):esc(b.storyNote||'')}</p></div>`:''}
-      <div class="section"><h2>💬 讀完可以聊</h2><ol class="steps">${listHtml(b,'discussion',b.discussion).map(x=>`<li>${x}</li>`).join('')}</ol></div>
+      ${(b.storyContent||[]).length?`<div class="section" id="storysec"><h2>📚 ${b.language==='en'?'Story':'故事內容'}</h2>${b.language==='en'?'<div class="ttsbar"><button class="ttsbtn primary" id="ttsplay">▶️ 全篇播放</button><button class="ttsbtn" id="ttspause">⏸️ Pause 暫停</button><button class="ttsbtn" id="ttsstop">⏹️ Stop 停止</button></div>':''}<div class="progwrap"><div class="progbar" id="progbar" style="width:${Math.round((markOf(b.id).progress||0)*100)}%"></div></div>${storyHtml(b)}<p class="storynote">${esc(b.storyNote||'')}</p></div>`:''}
+      <div class="section"><h2>💬 讀完可以聊</h2><ol class="steps">${(b.discussion||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
     </div>
   </div>`;
   $('#back').onclick=closeDetail;
   const tp=document.getElementById('ttsplay'); if(tp)tp.onclick=()=>playTts(b);
   const tpa=document.getElementById('ttspause'); if(tpa)tpa.onclick=pauseTts;
   const ts=document.getElementById('ttsstop'); if(ts)ts.onclick=stopTts;
-  const tprev=document.getElementById('ttsprev'); if(tprev)tprev.onclick=()=>jumpSent(-1);
-  const tnext=document.getElementById('ttsnext'); if(tnext)tnext.onclick=()=>jumpSent(1);
-  const trep=document.getElementById('ttsreplay'); if(trep)trep.onclick=replaySent;
   window.scrollTo(0,0);
   startTracking(b);
 }
@@ -323,8 +331,6 @@ function playTts(b){
 function pauseTts(){ttsPaused=true;if(curAudio)curAudio.pause();else if('speechSynthesis' in window)speechSynthesis.pause()}
 function stopTts(){ttsPlaying=false;ttsPaused=false;stopAudio();
   document.querySelectorAll('.sent.playing,.sentzh.playing,.sentpair.playing,.storyseg.playing').forEach(el=>el.classList.remove('playing'))}
-function jumpSent(d){if(!ttsBook)return;stopAudio();ttsIdx=Math.max(0,Math.min(ttsSents.length-1,ttsIdx+d));ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
-function replaySent(){if(!ttsBook)return;stopAudio();ttsPlaying=true;ttsPaused=false;noteActivity();speakCurrent()}
 function playSentence(b,seg,idx){
   stopAudio(); ttsBook=b; buildSents(b);
   const k=ttsSents.findIndex(x=>x.seg===seg&&x.idx===idx); if(k<0)return;
@@ -361,7 +367,7 @@ function applyZh(){
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
 fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v1.9')+' 雲端版'; $('#ver2').textContent=d.version||'v1.9'; render();
+  DATA=d; $('#ver').textContent=(d.version||'v2.0')+' 雲端版'; $('#ver2').textContent=d.version||'v2.0'; render();
 }).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
 </script>
 </body>
