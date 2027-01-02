@@ -49,15 +49,13 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 40px}
 /* 注音：國字右側直式，整串高約等於國字、與國字上下對齊（範例：三嘻行動哇）
    作法：.zc 只包國字本身（line-height:1），注音絕對定位貼右側並以國字中心垂直置中，
    不受外層 line-height（標題1.55/內文2.1）影響，避免上下錯位；右側預留注音+聲調寬度。 */
-.zc{position:relative;display:inline-block;line-height:1;margin-right:.70em;vertical-align:baseline}
-.zy{position:absolute;left:calc(100% + .04em);top:50%;transform:translateY(-52%);display:flex;flex-direction:column;align-items:center;justify-content:center;width:1em;line-height:1.04;color:#8a4b12;font-weight:600}
-.zy>span{display:block;line-height:1.04}
-.zy .tone{position:absolute;right:-.58em;top:-.22em;font-size:.78em;line-height:1}
-.zy .neutral{position:absolute;top:-.52em;left:50%;transform:translateX(-50%);font-size:.85em;line-height:1}
-.zc:has(>.zy.tone1){margin-right:.88em}
+.zc{position:relative;display:inline-flex;align-items:center;line-height:1;margin-right:.34em;vertical-align:middle;white-space:nowrap}
+.zy{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:1.15em;margin-left:.10em;line-height:1.02;color:#8a4b12;font-weight:600;flex:none}
+.zy>span{display:block;line-height:1.02}
+.zy .tone{position:absolute;right:-.62em;top:-.08em;font-size:.80em;line-height:1}
+.zy .neutral{position:absolute;top:-.58em;left:50%;transform:translateX(-50%);font-size:.85em;line-height:1}
 body.nozhuyin .zy{display:none}
 body.nozhuyin .zc{margin-right:0}
-body.nozhuyin .zc:has(>.zy.tone1){margin-right:0}
 /* 詳情 */
 #detail{display:none}
 .backbtn{border:3px solid #e4572e;background:#fff;color:#e4572e;border-radius:999px;padding:10px 24px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px;margin:8px 0 16px}
@@ -96,7 +94,7 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 </head>
 <body>
 <header>
-  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v2.0 雲端版</span></h1>
+  <h1>📚 宸宸每週課外讀物<span class="ver" id="ver">v2.0.3 雲端版</span></h1>
   <div class="sub">每週新增兩本・舊書留下依週別分組・國字＋注音</div>
 </header>
 <div class="toolbar" id="toolbar">
@@ -110,15 +108,11 @@ footer{text-align:center;color:#8a7f6a;padding:24px 12px 40px;font-size:15px;lin
 <main>
   <div id="listview">
     <div class="note">點封面或書名看內容；閱讀標記存在這台裝置的瀏覽器裡。</div>
-    <div id="content">載入中…</div>
+    <div id="content">正在把書搬上書架…</div>
   </div>
   <div id="detail"></div>
 </main>
-<footer>宸宸每週課外讀物 <span id="ver2">v2.0</span>（GitHub Pages 雲端版）<br>封面圖來源：各出版社／台灣書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
-<script src="audio-data-1.js"></script>
-<script src="audio-data-2.js"></script>
-<script src="audio-data-3.js"></script>
-<script src="audio-data-4.js"></script>
+<footer>宸宸每週課外讀物 <span id="ver2">v2.0.3</span>（GitHub Pages 雲端版）<br>封面圖來源：各出版社／台灣書店公開商品圖；每週六國語、英文各新增兩本，舊書保留。</footer>
 <script>
 const $=s=>document.querySelector(s);
 let DATA=null, tab='current', lang='zh', currentBook=null;
@@ -305,13 +299,28 @@ function highlightSent(){
   if(pair)pair.classList.add('playing'); if(zh)zh.classList.add('playing');
   if(el){el.classList.add('playing');(pair||el).scrollIntoView({behavior:'smooth',block:'center'})}
 }
-function speakCurrent(){
+
+const AUDIO_CHUNK={"audio/2026-12-26-en-1-222576d623.mp3": 1, "audio/2026-12-26-en-1-4d95414174.mp3": 1, "audio/2026-12-26-en-1-59ee9f3730.mp3": 1, "audio/2026-12-26-en-1-6fe72ca728.mp3": 1, "audio/2026-12-26-en-1-028a2b7b3c.mp3": 1, "audio/2026-12-26-en-1-33b854c034.mp3": 1, "audio/2026-12-26-en-1-de9af3e0c6.mp3": 1, "audio/2026-12-26-en-1-d6a622741f.mp3": 1, "audio/2026-12-26-en-1-3ee39e0746.mp3": 1, "audio/2026-12-26-en-1-38ff99425c.mp3": 1, "audio/2026-12-26-en-1-1524936ffd.mp3": 1, "audio/2026-12-26-en-1-a5f05a7b74.mp3": 1, "audio/2026-12-26-en-1-fb96b8ea28.mp3": 1, "audio/2026-12-26-en-1-5a7bc1c973.mp3": 1, "audio/2026-12-26-en-1-8edc97428b.mp3": 1, "audio/2026-12-26-en-1-c519462417.mp3": 1, "audio/2026-12-26-en-1-aec2a73623.mp3": 1, "audio/2026-12-26-en-1-60a5b1b77d.mp3": 1, "audio/2026-12-26-en-1-7124ec4250.mp3": 1, "audio/2026-12-26-en-1-a9d3710ad4.mp3": 1, "audio/2026-12-26-en-1-90d5e721b0.mp3": 1, "audio/2026-12-26-en-2-7fc878f1ab.mp3": 1, "audio/2026-12-26-en-2-6234e1c37c.mp3": 1, "audio/2026-12-26-en-2-776836dbc8.mp3": 1, "audio/2026-12-26-en-2-ed95254a70.mp3": 1, "audio/2026-12-26-en-2-e6962be2ed.mp3": 1, "audio/2026-12-26-en-2-0f5671528a.mp3": 1, "audio/2026-12-26-en-2-976ae53e91.mp3": 1, "audio/2026-12-26-en-2-892500ddf7.mp3": 1, "audio/2026-12-26-en-2-2566ad5164.mp3": 1, "audio/2026-12-26-en-2-a76b62b2de.mp3": 1, "audio/2026-12-26-en-2-a117b04747.mp3": 2, "audio/2026-12-26-en-2-4b95603a29.mp3": 2, "audio/2026-12-26-en-2-ca953cb430.mp3": 2, "audio/2026-12-26-en-2-f2e03ef79f.mp3": 2, "audio/2026-12-26-en-2-bcd84ddbde.mp3": 2, "audio/2026-12-26-en-2-c9246c62b4.mp3": 2, "audio/2026-12-26-en-2-b716222d1b.mp3": 2, "audio/2026-12-26-en-2-a7c2beb323.mp3": 2, "audio/2026-12-26-en-2-91b4fc0661.mp3": 2, "audio/2026-12-26-en-2-600f4da0d7.mp3": 2, "audio/2026-12-26-en-2-d082d765fc.mp3": 2, "audio/2026-12-26-en-2-2b4a6ef8dc.mp3": 2, "audio/2026-12-26-en-2-ce30e0be33.mp3": 2, "audio/2026-12-26-en-2-81abf1e7e8.mp3": 2, "audio/2026-12-26-en-2-640a21df7e.mp3": 2, "audio/2026-12-26-en-2-23a28becbd.mp3": 2, "audio/2027-01-02-en-1-00081b3984.mp3": 2, "audio/2027-01-02-en-1-d068d83412.mp3": 2, "audio/2027-01-02-en-1-94463c5a7c.mp3": 2, "audio/2027-01-02-en-1-9482f19a4c.mp3": 2, "audio/2027-01-02-en-1-887ea0497b.mp3": 2, "audio/2027-01-02-en-1-1c9bc25586.mp3": 2, "audio/2027-01-02-en-1-769c9d816a.mp3": 2, "audio/2027-01-02-en-1-e3e500b047.mp3": 2, "audio/2027-01-02-en-1-86d8c6e13c.mp3": 2, "audio/2027-01-02-en-1-3fc5223a1d.mp3": 2, "audio/2027-01-02-en-1-d7bf5ec511.mp3": 2, "audio/2027-01-02-en-1-14dc408742.mp3": 2, "audio/2027-01-02-en-1-5939ca8c04.mp3": 2, "audio/2027-01-02-en-1-4be6ea13bf.mp3": 2, "audio/2027-01-02-en-1-656ab5a34d.mp3": 2, "audio/2027-01-02-en-1-892a7bacef.mp3": 3, "audio/2027-01-02-en-1-2b8b76452d.mp3": 3, "audio/2027-01-02-en-1-c6588d9706.mp3": 3, "audio/2027-01-02-en-1-4ae4c6e130.mp3": 3, "audio/2027-01-02-en-1-2c6b682827.mp3": 3, "audio/2027-01-02-en-1-c98c9c2ae7.mp3": 3, "audio/2027-01-02-en-1-890932f2c3.mp3": 3, "audio/2027-01-02-en-1-457d6b156c.mp3": 3, "audio/2027-01-02-en-1-a08d51c85a.mp3": 3, "audio/2027-01-02-en-1-7c877b95ea.mp3": 3, "audio/2027-01-02-en-1-3ee8413f1b.mp3": 3, "audio/2027-01-02-en-1-f7a808574e.mp3": 3, "audio/2027-01-02-en-1-33de6c5c91.mp3": 3, "audio/2027-01-02-en-1-569c8ef500.mp3": 3, "audio/2027-01-02-en-1-d554f14dad.mp3": 3, "audio/2027-01-02-en-1-d8cc032332.mp3": 3, "audio/2027-01-02-en-1-7a42d34ecf.mp3": 3, "audio/2027-01-02-en-1-5337a6a0f8.mp3": 3, "audio/2027-01-02-en-1-73ed5e62c5.mp3": 3, "audio/2027-01-02-en-1-782c3e6735.mp3": 3, "audio/2027-01-02-en-1-c55fe708c4.mp3": 3, "audio/2027-01-02-en-1-04aee0c8a6.mp3": 3, "audio/2027-01-02-en-1-ead0a22948.mp3": 3, "audio/2027-01-02-en-1-a5f68b7f6f.mp3": 3, "audio/2027-01-02-en-1-339a1a868a.mp3": 3, "audio/2027-01-02-en-1-e5dc5f91e4.mp3": 3, "audio/2027-01-02-en-1-b02d80f2ab.mp3": 3, "audio/2027-01-02-en-2-ab1bdccc14.mp3": 3, "audio/2027-01-02-en-2-dd241e68e4.mp3": 3, "audio/2027-01-02-en-2-3ad24d3824.mp3": 3, "audio/2027-01-02-en-2-58b0e56798.mp3": 3, "audio/2027-01-02-en-2-ce735527e4.mp3": 4, "audio/2027-01-02-en-2-38f26b3a97.mp3": 4, "audio/2027-01-02-en-2-a0cff8114b.mp3": 4, "audio/2027-01-02-en-2-7f46ce336b.mp3": 4, "audio/2027-01-02-en-2-a721d21272.mp3": 4, "audio/2027-01-02-en-2-a0df44773c.mp3": 4, "audio/2027-01-02-en-2-3820fff927.mp3": 4, "audio/2027-01-02-en-2-9179788273.mp3": 4, "audio/2027-01-02-en-2-17ffa7166e.mp3": 4, "audio/2027-01-02-en-2-6a19bf4038.mp3": 4, "audio/2027-01-02-en-2-38f2b8edd1.mp3": 4, "audio/2027-01-02-en-2-36b6740ed0.mp3": 4, "audio/2027-01-02-en-2-a523541d85.mp3": 4, "audio/2027-01-02-en-2-b4d774493b.mp3": 4, "audio/2027-01-02-en-2-0208bc1129.mp3": 4, "audio/2027-01-02-en-2-2fd3a69b32.mp3": 4, "audio/2027-01-02-en-2-b1f7ac17b4.mp3": 4, "audio/2027-01-02-en-2-679b9e60da.mp3": 4, "audio/2027-01-02-en-2-3645a49ace.mp3": 4, "audio/2027-01-02-en-2-307d431974.mp3": 4, "audio/2027-01-02-en-2-f8d15740f5.mp3": 4, "audio/2027-01-02-en-2-2662cd9d7a.mp3": 4, "audio/2027-01-02-en-2-16f4645cfa.mp3": 4, "audio/2027-01-02-en-2-e998059074.mp3": 4, "audio/2027-01-02-en-2-f4c91acee1.mp3": 4, "audio/2027-01-02-en-2-b12449c5f1.mp3": 4, "audio/2027-01-02-en-2-392f19ad8f.mp3": 4, "audio/2027-01-02-en-2-aa0dc2adca.mp3": 4, "audio/2027-01-02-en-2-0c64b2c05d.mp3": 4};
+const audioChunkState={};
+function loadAudioChunk(url){
+  if(window.AUDIO_DATA&&window.AUDIO_DATA[url])return Promise.resolve(true);
+  const n=AUDIO_CHUNK[url]; if(!n)return Promise.resolve(false);
+  if(audioChunkState[n])return audioChunkState[n];
+  audioChunkState[n]=new Promise(resolve=>{
+    const sc=document.createElement('script'); sc.src='audio-data-'+n+'.js'; sc.async=true;
+    sc.onload=()=>resolve(!!(window.AUDIO_DATA&&window.AUDIO_DATA[url]));
+    sc.onerror=()=>{delete audioChunkState[n];resolve(false)};
+    document.head.appendChild(sc);
+  });
+  return audioChunkState[n];
+}
+async function speakCurrent(){
   if(!ttsBook||ttsIdx>=ttsSents.length){stopTts();return}
   highlightSent(); noteActivity();
   const cur=ttsSents[ttsIdx];
   const advance=()=>{if(ttsMode==='full'&&ttsPlaying&&!ttsPaused){setTimeout(()=>{if(ttsMode==='full'&&ttsPlaying&&!ttsPaused){ttsIdx++;speakCurrent()}},650)}else{ttsPlaying=false;ttsPaused=false}};
   if(cur.audioUrl){
-    stopAudio(); curAudio=new Audio((window.AUDIO_DATA&&window.AUDIO_DATA[cur.audioUrl])||cur.audioUrl); curAudio.preload='auto';
+    stopAudio(); const ok=await loadAudioChunk(cur.audioUrl); if(!ttsPlaying&&ttsMode!=='single')return; if(!ok||!(window.AUDIO_DATA&&window.AUDIO_DATA[cur.audioUrl])){cur.audioUrl='';speakCurrent();return} curAudio=new Audio(window.AUDIO_DATA[cur.audioUrl]); curAudio.preload='auto';
     curAudio.onended=advance;
     curAudio.onerror=()=>{cur.audioUrl='';speakCurrent()};
     curAudio.play().catch(()=>{cur.audioUrl='';speakCurrent()});
@@ -366,9 +375,20 @@ function applyZh(){
 }
 $('#zhtoggle').onclick=()=>{zhuyin=!zhuyin;localStorage.setItem(ZH_KEY,zhuyin?'on':'off');applyZh()};
 applyZh();
-fetch('books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
-  DATA=d; $('#ver').textContent=(d.version||'v2.0')+' 雲端版'; $('#ver2').textContent=d.version||'v2.0'; render();
-}).catch(()=>{$('#content').innerHTML='<div class="empty">書目載入失敗，請重新整理。</div>'});
+function loadBooks(){
+  $('#content').innerHTML='<div class="empty">正在把書搬上書架…</div>';
+  const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),15000);
+  fetch('books.json',{cache:'no-cache',signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{
+    clearTimeout(timer);
+    if(!d||!Array.isArray(d.books)||!d.books.length)throw new Error('書目資料不完整');
+    DATA=d; $('#ver').textContent=(d.version||'v2.0.3')+' 雲端版'; $('#ver2').textContent=d.version||'v2.0.3'; render();
+  }).catch(err=>{
+    clearTimeout(timer);
+    $('#content').innerHTML='<div class="empty">書目載入失敗（'+esc(err&&err.name==='AbortError'?'等待太久':(err.message||err))+'）。<br><button class="tab" id="retrybooks" style="margin-top:16px">重新載入</button></div>';
+    const rb=document.getElementById('retrybooks'); if(rb)rb.onclick=loadBooks;
+  });
+}
+loadBooks();
 </script>
 </body>
 </html>
